@@ -55,7 +55,7 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Use a token instead of GITHUB_TOKEN for the optional commit
           # below, so the push event re-triggers downstream workflows
