@@ -32,6 +32,9 @@ export default function TermsOfService() {
                 agreement between you and {OPERATOR.name}.
               </p>
               <p className="mt-3">
+                Registered business address: {OPERATOR.registeredAddress}
+              </p>
+              <p className="mt-3">
                 Contact: <a href={`mailto:${OPERATOR.email}`} className={link}>{OPERATOR.email}</a>
                 {" "}· Privacy and data requests:{" "}
                 <a href={`mailto:${OPERATOR.privacyEmail}`} className={link}>{OPERATOR.privacyEmail}</a>
