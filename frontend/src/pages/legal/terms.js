@@ -1,177 +1,245 @@
 import Head from "next/head";
 import Link from "next/link";
+import { OPERATOR, LEGAL_UPDATED } from "../../lib/legal";
+
+const h2 = "text-xl font-semibold text-gray-900";
+const link = "text-blue-600";
 
 export default function TermsOfService() {
   return (
     <>
       <Head>
         <title>Terms of Service — SavoryMind</title>
-        <meta name="description" content="Terms governing use of SavoryMind." />
+        <meta
+          name="description"
+          content="Terms governing SavoryMind subscriptions for restaurants and free diner accounts: who operates the service, billing in euros, cancellation, refunds and governing law."
+        />
       </Head>
       <div className="min-h-screen bg-white">
         <div className="max-w-3xl mx-auto px-6 py-12">
           <Link href="/" className="text-sm text-gray-500 hover:text-gray-700">← Home</Link>
 
           <h1 className="text-3xl font-bold mt-6 mb-2">Terms of Service</h1>
-          <p className="text-sm text-gray-500 mb-8">Last updated: 7 May 2026</p>
+          <p className="text-sm text-gray-500 mb-8">Last updated: {LEGAL_UPDATED}</p>
 
           <div className="prose prose-sm max-w-none text-gray-700 space-y-6">
 
             <section>
-              <h2 className="text-xl font-semibold text-gray-900">1. Agreement</h2>
+              <h2 className={h2}>1. Who we are</h2>
               <p>
-                By creating an account or using SavoryMind ("the service") via the web app at
-                savorymind.net or the mobile app, you agree to these Terms of Service. If you don't
-                agree, please don't use the service.
+                SavoryMind ("SavoryMind", "we", "us") is a restaurant software service operated by{" "}
+                <strong>{OPERATOR.name}</strong>, {OPERATOR.description}. These Terms of Service are an
+                agreement between you and {OPERATOR.name}.
+              </p>
+              <p className="mt-3">
+                Contact: <a href={`mailto:${OPERATOR.email}`} className={link}>{OPERATOR.email}</a>
+                {" "}· Privacy and data requests:{" "}
+                <a href={`mailto:${OPERATOR.privacyEmail}`} className={link}>{OPERATOR.privacyEmail}</a>
+                {" "}· Website: savorymind.net
               </p>
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-gray-900">2. Who can use the service</h2>
+              <h2 className={h2}>2. What SavoryMind is</h2>
+              <p>
+                SavoryMind is software for restaurants, starting in Rome. Restaurants pay a subscription
+                to use it for online bookings and table status, guest reminders, food-waste and loss
+                tracking, menu and margin analysis, staff tools, review and feedback analysis, and
+                AI-assisted suggestions and reports.
+              </p>
+              <p className="mt-3">
+                Diners can use SavoryMind free of charge to discover restaurants and make bookings.
+                Diners are never charged for a booking: the subscription and per-party fees below are
+                paid by the restaurant, not by its guests.
+              </p>
+              <p className="mt-3">
+                By creating an account, starting a trial, subscribing or otherwise using SavoryMind on the
+                web at savorymind.net or in our mobile app, you agree to these terms. If you don't agree,
+                please don't use the service.
+              </p>
+            </section>
+
+            <section>
+              <h2 className={h2}>3. Accounts</h2>
               <ul className="list-disc pl-6 space-y-1">
-                <li>You must be 13 or older.</li>
-                <li>If you're using SavoryMind on behalf of a business (typically a restaurant), you
-                  represent that you have authority to bind that business to these terms.</li>
-                <li>You're responsible for keeping your password (or social-login credentials) secret
-                  and for all activity under your account.</li>
+                <li>Restaurant accounts and paid plans are for businesses only. You must be at least 18
+                  and have authority to bind the restaurant or company you sign up for. "You" then means
+                  that business.</li>
+                <li>Free diner accounts require you to be at least 14 years old.</li>
+                <li>Give accurate information, including your business name and billing details, and keep
+                  it up to date.</li>
+                <li>Keep your password and sign-in methods secret. You're responsible for activity under
+                  your account, including by staff you invite.</li>
               </ul>
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-gray-900">3. Your content</h2>
-              <p>
-                You own the reviews, menu items, photos, inventory data, and other content you add
-                ("Your Content"). You grant us a worldwide, non-exclusive, royalty-free license to
-                store, process, and display Your Content as needed to operate and improve the service
-                — for example, displaying your reviews on your dashboard, processing menu items
-                through AI to generate insights, and showing aggregated trends to restaurants.
-              </p>
+              <h2 className={h2}>4. Plans and prices for restaurants</h2>
+              <p>All prices are in euros (EUR). VAT and other taxes are added where the law requires.</p>
+              <ul className="list-disc pl-6 space-y-2 mt-3">
+                <li><strong>SavoryMind plan:</strong> €69 per month, or €690 per year paid upfront, per
+                  venue. A venue is one location with its own kitchen and staff.</li>
+                <li><strong>Per seated party:</strong> €2 for each party that booked through SavoryMind's
+                  own discovery channels and was actually seated at your venue. There is no fee for
+                  diners who book through your own website, Google or Instagram, and no fee for no-shows
+                  or cancellations. Per-party fees are counted per calendar month and invoiced monthly
+                  in arrears, together with the list of parties they relate to.</li>
+                <li><strong>Founding offer (until 31 December 2026, first 10 restaurants):</strong> €149
+                  paid upfront covers January, February and March 2027 at that locked price. If
+                  bookings are not live at your venue on 1 January 2027, we refund the full €149. When
+                  the founding period ends, you move to the standard plan only if you choose to.</li>
+                <li><strong>Free trial:</strong> new restaurants can try the monthly plan free for 30
+                  days. No card is needed to start, and nothing is charged automatically when the
+                  trial ends: you only pay if you then choose a plan. If during the trial we don't
+                  identify at least €500 a month in recoverable losses at your venue, we'll tell you
+                  plainly and you owe nothing.</li>
+              </ul>
               <p className="mt-3">
-                We don't claim ownership of Your Content. You can delete it at any time via the app;
-                deletion removes it from our active systems within 30 days (allowing for backup
-                rotation).
+                The price that applies to you is the one shown on our pricing page and at checkout when
+                you subscribe. We may change prices for future billing periods with at least 30 days'
+                notice by email; if you don't accept the change, you can cancel before it takes effect.
               </p>
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-gray-900">4. AI-generated content</h2>
+              <h2 className={h2}>5. Billing and renewal</h2>
+              <ul className="list-disc pl-6 space-y-1">
+                <li>Card payments are processed by Stripe. We never see or store your full card number.</li>
+                <li>Monthly plans renew automatically each month and annual plans each year, charged at
+                  the start of each period, until you cancel.</li>
+                <li>If a payment fails, we'll let you know and try again. If it still can't be collected,
+                  we may pause paid features until the balance is paid.</li>
+                <li>Receipts and invoices are available in your account or by email on request.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 className={h2}>6. Cancellation and refunds</h2>
               <p>
-                SavoryMind uses Anthropic's Claude AI to generate recommendations, marketing insights,
-                training plans, and other AI features. AI output is automatically generated, may
-                contain errors, and is not a substitute for professional advice (legal, medical,
-                regulatory, business). Don't make critical business decisions based solely on AI
-                output without human review.
-              </p>
-              <p className="mt-3">
-                We make best efforts to ensure AI features are useful and accurate, but we make no
-                warranty that AI output will be correct, complete, or appropriate for any specific
-                situation.
+                You can cancel at any time from the billing section of your account or by emailing{" "}
+                <a href={`mailto:${OPERATOR.email}`} className={link}>{OPERATOR.email}</a>, with no
+                penalty. Cancellation stops the next renewal; your plan keeps working until the end of the
+                period you've already paid for. Full details, including when we refund, are in our{" "}
+                <Link href="/legal/refunds" className={link}>Cancellation and Refund Policy</Link>, which
+                forms part of these terms.
               </p>
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-gray-900">5. Acceptable use</h2>
+              <h2 className={h2}>7. Your content and data</h2>
+              <p>
+                You own the bookings, guest lists, menus, sales exports, inventory data, reviews, photos
+                and other content you add ("Your Content"). You give us a non-exclusive, royalty-free
+                licence to store and process Your Content only as needed to run, secure and improve the
+                service for you. We don't claim ownership of Your Content and we don't sell it.
+              </p>
+              <p className="mt-3">
+                When a restaurant uses SavoryMind to manage its guests' bookings, the restaurant decides
+                why that guest data is processed and we process it on the restaurant's behalf. How we
+                handle personal data is explained in our{" "}
+                <Link href="/legal/privacy" className={link}>Privacy Policy</Link>. You can export or
+                delete your data as described there and on our{" "}
+                <Link href="/legal/account-deletion" className={link}>account deletion page</Link>.
+              </p>
+            </section>
+
+            <section>
+              <h2 className={h2}>8. AI features</h2>
+              <p>
+                Some features use AI (Anthropic's Claude) to produce suggestions, estimates, reports and
+                training material. AI output is generated automatically and can be wrong or incomplete.
+                Estimates of losses or savings are indications, not guarantees. Check AI output before
+                relying on it for business, legal, food-safety or employment decisions.
+              </p>
+            </section>
+
+            <section>
+              <h2 className={h2}>9. Acceptable use</h2>
               <p>You agree not to:</p>
               <ul className="list-disc pl-6 space-y-1">
-                <li>Use the service for any illegal purpose.</li>
-                <li>Submit false reviews, fake bookings, or fabricated inventory data.</li>
-                <li>Attempt to gain unauthorized access to other accounts, restaurants' data, or
-                  our infrastructure.</li>
-                <li>Reverse engineer, decompile, or attempt to extract source code from the service
-                  beyond what's permitted by law.</li>
-                <li>Submit content that is defamatory, harassing, infringes others' intellectual
-                  property, or contains malicious code.</li>
-                <li>Use automated tools (scrapers, bots) to access the service except via our public
-                  APIs and within rate limits.</li>
-                <li>Resell, sublicense, or redistribute the service without our written permission.</li>
+                <li>use the service for anything illegal, or to send spam to guests;</li>
+                <li>submit false reviews, fake bookings or fabricated sales or inventory data, or
+                  manipulate per-party counts;</li>
+                <li>access other accounts, restaurants' data or our infrastructure without permission;</li>
+                <li>upload content that is defamatory, harassing, infringes others' rights or contains
+                  malicious code;</li>
+                <li>scrape the service or use bots outside our published APIs and rate limits;</li>
+                <li>resell or sublicense the service without our written permission.</li>
               </ul>
               <p className="mt-3">
-                We may suspend or terminate accounts that violate these rules. We try to give notice
-                first when reasonable.
+                We may suspend or close accounts that seriously or repeatedly break these rules. Where
+                reasonable we'll warn you first and give you a chance to fix the problem.
               </p>
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-gray-900">6. Connected services</h2>
+              <h2 className={h2}>10. Connected services</h2>
               <p>
-                Optional integrations (Spotify, Google sign-in, Apple sign-in) are subject to those
-                providers' terms. We're not responsible for changes to their APIs that may degrade
-                or disable connected features.
+                Optional connections (for example Google or Apple sign-in, Spotify, or importing data
+                from your POS) are also subject to those providers' terms. We're not responsible for
+                changes those providers make that affect a connected feature.
               </p>
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-gray-900">7. Pricing</h2>
+              <h2 className={h2}>11. Availability and changes to the service</h2>
               <p>
-                SavoryMind is currently free to use. If we introduce paid tiers in the future, we'll
-                give existing users at least 30 days notice before any feature you currently have
-                access to becomes paid-only, and we'll grandfather existing functionality for active
-                users where reasonable.
+                We work to keep SavoryMind available and secure, but we can't promise it will be
+                uninterrupted or error-free. We may improve or change features. If we remove a core
+                feature of a paid plan, we'll tell you in advance and you may cancel and receive a
+                pro-rata refund of any prepaid, unused period.
               </p>
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-gray-900">8. Termination</h2>
+              <h2 className={h2}>12. Liability</h2>
               <p>
-                You can delete your account at any time by emailing
-                <a href="mailto:privacy@savorymind.net" className="text-blue-600 ml-1">privacy@savorymind.net</a>.
-                We may terminate or suspend accounts that materially violate these terms, with notice
-                where reasonable. On termination, sections 3 (your content rights), 9 (warranty),
-                10 (liability), 12 (governing law) survive.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-xl font-semibold text-gray-900">9. Warranty disclaimer</h2>
-              <p>
-                The service is provided <strong>"as is"</strong> and <strong>"as available"</strong>.
-                To the maximum extent permitted by law, we disclaim all warranties — express or
-                implied — including merchantability, fitness for a particular purpose, and
-                non-infringement. We don't warrant that the service will be uninterrupted, error-free,
-                or that AI-generated content will be accurate.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-xl font-semibold text-gray-900">10. Limitation of liability</h2>
-              <p>
-                To the maximum extent permitted by law, SavoryMind and its operators are not liable
-                for indirect, incidental, special, consequential, or punitive damages, or for lost
-                profits, lost revenue, lost data, or business interruption — even if we were advised
-                of the possibility. Our aggregate liability for any claim arising from these terms
-                or your use of the service is limited to USD $100 or what you paid us in the 12
-                months prior, whichever is greater.
+                Nothing in these terms limits liability for wilful misconduct or gross negligence, for
+                death or personal injury caused by negligence, or any other liability that can't be
+                limited by law, including mandatory consumer rights.
               </p>
               <p className="mt-3">
-                Some jurisdictions don't allow limitation of liability for consumer claims; in that
-                case the above applies only to the extent allowed.
+                Otherwise, we're not liable for indirect or consequential losses, such as lost profits,
+                lost revenue or lost data, and our total liability for all claims in any 12-month period
+                is limited to the greater of the fees you paid us in that period or €100.
               </p>
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-gray-900">11. Changes to these terms</h2>
+              <h2 className={h2}>13. Ending the agreement</h2>
               <p>
-                We may update these terms periodically. The "Last updated" date at the top reflects
-                the most recent revision. Material changes will be communicated via in-app notification
-                or email. Continued use of the service after changes take effect constitutes
-                acceptance.
+                You can stop using SavoryMind and close your account at any time. We may end this
+                agreement with 30 days' notice, or immediately for a serious breach of these terms. If
+                we end a paid plan without cause, we refund the unused, prepaid part of it. Sections 7,
+                12 and 15 continue to apply after the agreement ends.
               </p>
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-gray-900">12. Governing law</h2>
+              <h2 className={h2}>14. Changes to these terms</h2>
               <p>
-                These terms are governed by the laws of the jurisdiction where SavoryMind is
-                operated. Disputes will be resolved in that jurisdiction's courts. If any provision
-                of these terms is held unenforceable, the remaining provisions remain in effect.
+                We may update these terms. The "Last updated" date shows the latest version. We'll
+                tell you about material changes by email or in the app at least 30 days before they
+                take effect. If you don't agree, you can cancel before then.
               </p>
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-gray-900">13. Contact</h2>
+              <h2 className={h2}>15. Governing law and disputes</h2>
               <p>
-                Questions about these terms? Email
-                <a href="mailto:hello@savorymind.net" className="text-blue-600 ml-1">hello@savorymind.net</a>.
+                These terms are governed by Italian law. For restaurants and other business customers,
+                the courts of Rome, Italy have exclusive jurisdiction. If you use SavoryMind as a
+                consumer, you keep the protection of the mandatory laws of the country where you live
+                and may bring proceedings in your local courts. If any part of these terms is found
+                unenforceable, the rest still applies.
+              </p>
+            </section>
+
+            <section>
+              <h2 className={h2}>16. Contact</h2>
+              <p>
+                Questions about these terms, billing or your account: email{" "}
+                <a href={`mailto:${OPERATOR.email}`} className={link}>{OPERATOR.email}</a>.
               </p>
             </section>
 

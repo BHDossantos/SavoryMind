@@ -102,6 +102,11 @@ export default function Support() {
                   {t("supportPage.termsLink")}
                 </Link>
               </li>
+              <li>
+                <Link href="/legal/refunds" className="text-blue-600 hover:underline">
+                  Cancellation and refunds
+                </Link>
+              </li>
             </ul>
           </section>
 
