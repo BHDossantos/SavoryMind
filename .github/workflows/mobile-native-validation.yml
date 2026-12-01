@@ -35,7 +35,7 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -60,7 +60,7 @@ jobs:
           ./gradlew --no-daemon --max-workers=2 :app:assembleDebug \
             -PreactNativeArchitectures=arm64-v8a,x86_64 \
             2>&1 | tee "$RUNNER_TEMP/savorymind-android-build.log"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: savorymind-android-debug-${{ github.sha }}
           path: mobile/android/app/build/outputs/apk/debug/*.apk
@@ -68,7 +68,7 @@ jobs:
           retention-days: 14
       - name: Upload Android build log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: savorymind-android-build-log-${{ github.sha }}
           path: ${{ runner.temp }}/savorymind-android-build.log
@@ -87,7 +87,7 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -121,7 +121,7 @@ jobs:
           APP="$RUNNER_TEMP/savorymind-derived/Build/Products/Debug-iphonesimulator/SavoryMind.app"
           test -d "$APP"
           ditto -c -k --keepParent "$APP" "$RUNNER_TEMP/savorymind-simulator.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: savorymind-ios-simulator-${{ github.sha }}
           path: ${{ runner.temp }}/savorymind-simulator.zip
@@ -129,7 +129,7 @@ jobs:
           retention-days: 14
       - name: Upload iOS build log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: savorymind-ios-build-log-${{ github.sha }}
           path: ${{ runner.temp }}/savorymind-ios-build.log
