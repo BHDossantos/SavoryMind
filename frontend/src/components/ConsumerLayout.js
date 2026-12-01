@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import { useAuth } from "../context/AuthContext";
 import LanguageSelector from "./LanguageSelector";
+import { DINER_PREMIUM_ENABLED } from "../lib/features";
 
 // "Dine Out" entry added in the unified Food Lover + Food Explorer
 // rollout. Routes into the (legacy) /diner/* tree where the
@@ -103,6 +104,7 @@ export default function ConsumerLayout({ children }) {
 
       {/* Footer */}
       <div className="p-4 border-t border-consumer-100 space-y-2">
+        {DINER_PREMIUM_ENABLED && (
         <Link href="/consumer/upgrade"
           onClick={() => setSidebarOpen(false)}
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-consumer-50 hover:bg-consumer-100 transition-colors">
@@ -116,6 +118,7 @@ export default function ConsumerLayout({ children }) {
             {isPremium ? "Premium" : "Free"}
           </span>
         </Link>
+        )}
         <div className="px-1">
           <LanguageSelector />
         </div>

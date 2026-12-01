@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../services/api";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import { DINER_PREMIUM_ENABLED } from "../../lib/features";
 
 // Indicative price shown on the card. The amount actually charged comes from
 // the Stripe Price (STRIPE_PRICE_ID) — keep this label in sync with it.
@@ -212,4 +213,11 @@ export default function UpgradePage() {
       )}
     </div>
   );
+}
+
+// Diner Premium is switched off by default (see lib/features.js): the page
+// answers 404 so no diner can reach checkout.
+export async function getServerSideProps() {
+  if (!DINER_PREMIUM_ENABLED) return { notFound: true };
+  return { props: {} };
 }
