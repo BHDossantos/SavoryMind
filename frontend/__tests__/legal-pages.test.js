@@ -12,6 +12,8 @@ test('terms name the operator, euro prices, cancellation and governing law', () 
   render(<Terms />);
   const text = bodyText();
   expect(text).toContain(OPERATOR.name);
+  expect(text).toContain('21 Emerson Lane, Hollis, New Hampshire, USA');
+  expect(text).toContain('Boston, Massachusetts, USA (primary)');
   expect(text).toContain('€69 per month');
   expect(text).toContain('€2 for each party');
   expect(text).toMatch(/governed by Italian law/);

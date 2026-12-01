@@ -21,7 +21,8 @@ export default function PrivacyPolicy() {
             <section>
               <h2 className="text-xl font-semibold text-gray-900">1. What this is</h2>
               <p>
-                SavoryMind is operated by <strong>{OPERATOR.name}</strong>, {OPERATOR.description}. For
+                SavoryMind is operated by <strong>{OPERATOR.name}</strong>, {OPERATOR.description}, registered business address{" "}
+                {OPERATOR.registeredAddress}. For
                 the personal data described here, {OPERATOR.name} is the data controller. When a
                 restaurant uses SavoryMind to manage its own guests' bookings and data, the restaurant is
                 the controller of that guest data and we process it on the restaurant's instructions as
