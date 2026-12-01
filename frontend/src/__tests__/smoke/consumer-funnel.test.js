@@ -5,7 +5,7 @@
  * silently break the funnel that feeds the demand/data layer. This suite
  * pins the four load-bearing moments: signup with a consumer account
  * type, the premium gate for free users, the gate opening for premium
- * users, and the upgrade CTA target staying alive.
+ * users, and no upgrade offer while diner Premium is switched off.
  */
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -66,7 +66,7 @@ describe('Consumer funnel smoke', () => {
     });
   });
 
-  test('free consumer hits the premium gate with a working upgrade CTA', () => {
+  test('free consumer hits the gate with no upgrade offer while diner Premium is off', () => {
     mockIsPremium = false;
     render(
       <PremiumGate feature="Wine Cellar">
@@ -75,10 +75,9 @@ describe('Consumer funnel smoke', () => {
     );
     expect(screen.queryByTestId('gated-content')).toBeNull();
     expect(screen.getByText('Wine Cellar')).toBeDefined();
-    // The CTA must keep pointing at the consumer upgrade page — the
-    // Stripe checkout entry point for the frozen consumer funnel.
-    const cta = document.querySelector('a[href="/consumer/upgrade"]');
-    expect(cta).not.toBeNull();
+    // Diners are never charged (lib/features.js): with the switch off there
+    // must be no link to the consumer upgrade / Stripe checkout page.
+    expect(document.querySelector('a[href="/consumer/upgrade"]')).toBeNull();
   });
 
   test('premium consumer passes straight through the gate', () => {

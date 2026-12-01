@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
+import { DINER_PREMIUM_ENABLED } from "../lib/features";
 
 // Wraps a Premium-only page. Premium users see the page untouched; free
 // users see an upgrade prompt instead. Because the gated page component is
@@ -10,6 +11,19 @@ export default function PremiumGate({ feature, blurb, children }) {
   const { isPremium } = useAuth();
   const { t } = useTranslation();
   if (isPremium) return children;
+
+  // Diner Premium is switched off: no upgrade offer, no path to payment.
+  if (!DINER_PREMIUM_ENABLED) {
+    return (
+      <div className="max-w-md mx-auto mt-6 md:mt-12 text-center bg-white rounded-2xl border border-consumer-100 shadow-sm p-8">
+        <div className="text-5xl mb-4">🔒</div>
+        <h2 className="text-xl font-bold text-gray-900">{feature}</h2>
+        <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+          {t("premiumGate.unavailable", "This feature isn't available yet.")}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-md mx-auto mt-6 md:mt-12 text-center bg-white rounded-2xl border border-consumer-100 shadow-sm p-8">
