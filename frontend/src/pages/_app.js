@@ -26,6 +26,7 @@ const PUBLIC_ROUTES = [
   "/signup",
   "/legal/privacy",
   "/legal/terms",
+  "/legal/refunds",
   "/legal/account-deletion",
   "/support",
   // B2B marketing site (P0 pivot) — Italian-first with /en mirrors. These

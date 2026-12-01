@@ -1,5 +1,6 @@
 import Head from "next/head";
 import Link from "next/link";
+import { OPERATOR, LEGAL_UPDATED } from "../../lib/legal";
 
 export default function PrivacyPolicy() {
   return (
@@ -13,13 +14,21 @@ export default function PrivacyPolicy() {
           <Link href="/" className="text-sm text-gray-500 hover:text-gray-700">← Home</Link>
 
           <h1 className="text-3xl font-bold mt-6 mb-2">Privacy Policy</h1>
-          <p className="text-sm text-gray-500 mb-8">Last updated: 7 May 2026</p>
+          <p className="text-sm text-gray-500 mb-8">Last updated: {LEGAL_UPDATED}</p>
 
           <div className="prose prose-sm max-w-none text-gray-700 space-y-6">
 
             <section>
               <h2 className="text-xl font-semibold text-gray-900">1. What this is</h2>
               <p>
+                SavoryMind is operated by <strong>{OPERATOR.name}</strong>, {OPERATOR.description}. For
+                the personal data described here, {OPERATOR.name} is the data controller. When a
+                restaurant uses SavoryMind to manage its own guests' bookings and data, the restaurant is
+                the controller of that guest data and we process it on the restaurant's instructions as
+                its processor. Contact for all privacy matters:{" "}
+                <a href={`mailto:${OPERATOR.privacyEmail}`} className="text-blue-600">{OPERATOR.privacyEmail}</a>.
+              </p>
+              <p className="mt-3">
                 SavoryMind ("we", "us") is an AI-powered food intelligence platform serving home cooks,
                 restaurant operators, and restaurant patrons. This page explains what data we collect,
                 why, who we share it with, and what control you have over it. Our goal is plain English
@@ -72,8 +81,15 @@ export default function PrivacyPolicy() {
                   — never the content of what you wrote, your email, name, or any tokens.</li>
               </ul>
 
+              <h3 className="text-base font-semibold mt-4">2f. Billing data</h3>
+              <ul className="list-disc pl-6 space-y-1">
+                <li>If you pay for a plan, payment is handled by Stripe. We receive and keep your
+                  billing name, billing email, business and VAT details you give us, the plan you're on,
+                  payment status, invoices, and the last four digits and expiry of your card as shown by
+                  Stripe. We never receive or store your full card number or security code.</li>
+              </ul>
               <p className="mt-4">
-                We do <strong>not</strong> collect: payment information (we don't sell SavoryMind today),
+                We do <strong>not</strong> collect: full card numbers (Stripe handles them),
                 precise GPS location (we use city/country only, and only if you set it in your profile),
                 contacts, calendar, or anything from other apps on your device.
               </p>
@@ -125,8 +141,10 @@ export default function PrivacyPolicy() {
                   free-text user content — only event names and a small set of safe properties
                   (account_type, rating bucket, recommendations_count). Used to understand product
                   usage so we can fix what's broken and build what you actually use.</li>
-                <li><strong>Google Cloud Platform</strong> — hosts the backend (Cloud Run) and database
-                  (Cloud SQL Postgres). Cloud SQL is encrypted at rest by Google.</li>
+                <li><strong>Stripe</strong> — processes subscription payments, stores card details and
+                  handles fraud prevention. Stripe receives your billing details and acts as an
+                  independent controller for its own legal and fraud-prevention duties.</li>
+                <li><strong>Render</strong> — hosts our website, backend and database.</li>
               </ul>
               <p className="mt-3">
                 We do <strong>not</strong> sell your personal data. We do not share it with advertisers.
@@ -143,6 +161,8 @@ export default function PrivacyPolicy() {
                 <li>Sentry error logs: 90 days, then automatically purged.</li>
                 <li>PostHog product-usage events: 365 days (PostHog default), then automatically purged.</li>
                 <li>Backups: up to 30 days for disaster recovery.</li>
+                <li>Invoices and billing records: as long as tax and accounting law requires (in Italy,
+                  up to 10 years), even after the account is closed.</li>
               </ul>
             </section>
 
@@ -162,8 +182,22 @@ export default function PrivacyPolicy() {
               </ul>
               <p className="mt-3">
                 If you're an EU/UK/California resident, you have additional rights under GDPR/CCPA
-                including the right to data portability and to lodge a complaint with your local
-                supervisory authority.
+                including the right to data portability, to restrict or object to processing, and to
+                lodge a complaint with your local supervisory authority (in Italy, the Garante per la
+                protezione dei dati personali).
+              </p>
+              <p className="mt-3">
+                <strong>Legal bases (GDPR):</strong> we process account, content and billing data to
+                perform our contract with you; billing and tax records to meet legal obligations;
+                diagnostic and product-usage data on our legitimate interest in keeping the service
+                secure and working; and optional connections such as Spotify, and marketing emails,
+                only with your consent, which you can withdraw at any time.
+              </p>
+              <p className="mt-3">
+                <strong>International transfers:</strong> some providers listed above (for example
+                Render, Anthropic, Sentry, PostHog and Stripe) may process data outside the European Economic
+                Area. Where they do, transfers rely on the European Commission's adequacy decisions
+                (including the EU-US Data Privacy Framework) or Standard Contractual Clauses.
               </p>
             </section>
 
@@ -185,8 +219,8 @@ export default function PrivacyPolicy() {
             <section>
               <h2 className="text-xl font-semibold text-gray-900">8. Children</h2>
               <p>
-                SavoryMind is not directed to children under 13 and we do not knowingly collect data
-                from them. If you believe we've collected data from a child under 13, email us and
+                SavoryMind is not directed to children under 14 and we do not knowingly collect data
+                from them. If you believe we've collected data from a child under 14, email us and
                 we'll delete it.
               </p>
             </section>
