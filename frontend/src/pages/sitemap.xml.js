@@ -28,6 +28,7 @@ const SINGLE_ROUTES = [
   "/per-chi-ama-il-cibo",
   "/legal/privacy",
   "/legal/terms",
+  "/legal/refunds",
   "/support",
 ];
 
