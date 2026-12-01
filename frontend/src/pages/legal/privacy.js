@@ -144,8 +144,7 @@ export default function PrivacyPolicy() {
                 <li><strong>Stripe</strong> — processes subscription payments, stores card details and
                   handles fraud prevention. Stripe receives your billing details and acts as an
                   independent controller for its own legal and fraud-prevention duties.</li>
-                <li><strong>Render</strong> — hosts our website, backend and database in its
-                  Frankfurt (EU) region.</li>
+                <li><strong>Render</strong> — hosts our website, backend and database.</li>
               </ul>
               <p className="mt-3">
                 We do <strong>not</strong> sell your personal data. We do not share it with advertisers.
@@ -196,7 +195,7 @@ export default function PrivacyPolicy() {
               </p>
               <p className="mt-3">
                 <strong>International transfers:</strong> some providers listed above (for example
-                Anthropic, Sentry, PostHog and Stripe) may process data outside the European Economic
+                Render, Anthropic, Sentry, PostHog and Stripe) may process data outside the European Economic
                 Area. Where they do, transfers rely on the European Commission's adequacy decisions
                 (including the EU-US Data Privacy Framework) or Standard Contractual Clauses.
               </p>
