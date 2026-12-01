@@ -15,6 +15,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import { OPERATOR } from "../../lib/legal";
 
 /**
  * Build a /signup href that preserves the visitor's attribution params
@@ -71,6 +72,7 @@ const STRINGS = {
     legal: [
       { label: "Privacy (GDPR)", href: "/legal/privacy" },
       { label: "Termini di servizio", href: "/legal/terms" },
+      { label: "Disdetta e rimborsi", href: "/legal/refunds" },
     ],
     language: "Lingua",
   },
@@ -108,6 +110,7 @@ const STRINGS = {
     legal: [
       { label: "Privacy (GDPR)", href: "/legal/privacy" },
       { label: "Terms of service", href: "/legal/terms" },
+      { label: "Cancellation & refunds", href: "/legal/refunds" },
     ],
     language: "Language",
   },
@@ -274,7 +277,7 @@ export default function MarketingShell({ lang = "it", altHref, children }) {
           <div className="border-t border-stone-800 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
             {/* The P.IVA shows only once NEXT_PUBLIC_PIVA is set; a placeholder number misleads visitors. */}
             <p>
-              © {new Date().getFullYear()} SavoryMind
+              © {new Date().getFullYear()} SavoryMind · {OPERATOR.name}
               {process.env.NEXT_PUBLIC_PIVA ? ` · P.IVA ${process.env.NEXT_PUBLIC_PIVA}` : ""}
             </p>
             <p className="font-semibold text-stone-400">Made in Rome 🇮🇹</p>
