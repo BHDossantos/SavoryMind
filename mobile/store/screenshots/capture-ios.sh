@@ -82,6 +82,9 @@ for entry in "${DEVICES[@]}"; do
     [ "$got" = "$size" ] || { echo "!! $f is $got, expected $size"; exit 1; }
   done
 
+  # What each screen shows, read back with Vision OCR (log only).
+  swift "$HERE/ocr.swift" "$OUT/$folder"/*.png || echo "(ocr unavailable)"
+
   xcrun simctl shutdown "$udid" || true
   xcrun simctl delete "$udid" || true
 done

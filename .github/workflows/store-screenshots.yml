@@ -65,7 +65,8 @@ jobs:
   ios:
     name: iOS screenshots (6.9", 6.5", iPad 13")
     runs-on: macos-15
-    timeout-minutes: 80
+    # Each new simulator's first boot can take 6 to 12 minutes on the runner.
+    timeout-minutes: 120
     env:
       # Same toolchain as mobile-native-validation.yml (SDK 55 needs Xcode 26.2+).
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
@@ -99,7 +100,8 @@ jobs:
           test -d "$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator/SavoryMind.app"
       - name: Capture screenshots
         run: bash store/screenshots/capture-ios.sh "$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator/SavoryMind.app" "$RUNNER_TEMP/shots"
-      - uses: actions/upload-artifact@v7
+      - if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: store-screenshots-ios
           path: ${{ runner.temp }}/shots
@@ -160,7 +162,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash mobile/store/screenshots/capture-android.sh mobile/android/app/build/outputs/apk/release/app-release.apk "${{ runner.temp }}/shots/play-phone"
-      - uses: actions/upload-artifact@v7
+      - if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: store-screenshots-android
           path: ${{ runner.temp }}/shots

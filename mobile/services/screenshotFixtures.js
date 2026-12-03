@@ -38,7 +38,7 @@ const USER = {
   language: 'en',
   slug: 'trattoria-del-borgo',
   phone: '+390600000000',
-  menu_of_the_day: '',
+  menu_of_the_day: 'Carciofi alla giudia €9 · Cacio e pepe €14 · Saltimbocca €19 · Tiramisù €7',
   city: 'Rome',
   country: 'IT',
 };
