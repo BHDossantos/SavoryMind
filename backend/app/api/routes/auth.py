@@ -1,3 +1,4 @@
+import hmac
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Header, Request, Response
 from typing import Optional
 from sqlalchemy.orm import Session
@@ -114,11 +115,13 @@ def social_login(
     x_social_secret: Optional[str] = Header(default=None),
     x_client_type: Optional[str] = Header(default=None),
 ):
-    expected = settings.social_login_secret
-    # In production (non-SQLite DB) the secret must always be provided and correct.
-    # In local dev (SQLite) with the default secret the check is skipped for convenience.
-    is_dev = "sqlite" in settings.database_url
-    if not is_dev and x_social_secret != expected:
+    expected = settings.social_login_secret or ""
+    supplied = x_social_secret or ""
+    # Always require the server-to-server secret. The database type is not a
+    # safe signal for "local dev": a hosted service that lost DATABASE_URL
+    # falls back to SQLite, and skipping this check there would let anyone
+    # mint a session for any email address.
+    if not expected or not supplied or not hmac.compare_digest(supplied.encode(), expected.encode()):
         raise HTTPException(status_code=403, detail="Invalid social login secret.")
     access, refresh, user = auth_service.social_login(
         db, data.provider, data.provider_id, data.email, data.name, data.avatar_url
