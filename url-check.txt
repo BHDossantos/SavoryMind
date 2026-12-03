@@ -1,0 +1,9 @@
+https://savorymind.net 200 0.449006s final=https://savorymind.net/
+https://savorymind.net/support 200 0.187560s final=https://savorymind.net/support
+https://savorymind.net/legal/privacy 200 0.157623s final=https://savorymind.net/legal/privacy
+https://savorymind.net/legal/terms 200 0.174551s final=https://savorymind.net/legal/terms
+https://savorymind.net/legal/refunds 200 0.155695s final=https://savorymind.net/legal/refunds
+https://savorymind.net/legal/account-deletion 200 0.367915s final=https://savorymind.net/legal/account-deletion
+https://api.savorymind.net/health 000 0.045012s final=https://api.savorymind.net/health
+request failed
+https://savorymind-api.onrender.com/health 200 27.363815s final=https://savorymind-api.onrender.com/health
