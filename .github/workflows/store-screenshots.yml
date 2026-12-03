@@ -49,7 +49,8 @@ jobs:
             https://savorymind.net/legal/terms \
             https://savorymind.net/legal/refunds \
             https://savorymind.net/legal/account-deletion \
-            https://api.savorymind.net/health ; do
+            https://api.savorymind.net/health \
+            https://savorymind-api.onrender.com/health ; do
             printf '%s ' "$u"
             curl -sS -o /dev/null -L --max-time 90 -w '%{http_code} %{time_total}s final=%{url_effective}\n' "$u" || echo "request failed"
           done | tee url-check.txt

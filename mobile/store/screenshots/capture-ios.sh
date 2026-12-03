@@ -64,19 +64,22 @@ for entry in "${DEVICES[@]}"; do
   xcrun simctl launch "$udid" "$BUNDLE_ID" >/dev/null
   sleep 25   # cold start of a Release build + fixture session restore
 
-  while IFS='|' read -r order name route; do
+  # Read routes on fd 3 so no command in the loop can swallow the file from stdin.
+  while IFS='|' read -r order name route <&3; do
     case "$order" in ''|'#'*) continue ;; esac
     if [ -n "$route" ]; then
       xcrun simctl openurl "$udid" "savorymind:///$route"
       sleep 8
     fi
     shot "$udid" "$OUT/$folder/${order}-${name}.png"
-  done < "$HERE/routes.txt"
+  done 3< "$HERE/routes.txt"
+  n="$(ls "$OUT/$folder"/*.png | wc -l | tr -d ' ')"
+  [ "$n" -eq 6 ] || { echo "!! $folder: expected 6 screenshots, got $n"; exit 1; }
 
   # Fail loudly if the device produced an unexpected size.
   for f in "$OUT/$folder"/*.png; do
     got="$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixelWidth/{w=$2} /pixelHeight/{h=$2} END{print w "x" h}')"
-    [ "$got" = "$size" ] || echo "!! $f is $got, expected $size"
+    [ "$got" = "$size" ] || { echo "!! $f is $got, expected $size"; exit 1; }
   done
 
   xcrun simctl shutdown "$udid" || true
