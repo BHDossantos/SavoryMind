@@ -23,6 +23,13 @@ real app with generic fixture data and captures:
 - iPhone 6.9" (1320x2868), iPhone 6.5" (1284x2778), iPad 13" (2064x2752)
 - Play phone (1080x1920)
 
+Screens (order and routes in `screenshots/routes.txt`): restaurant
+dashboard, bookings, menu margins, reviews, staff, tonight's forecast. Each
+run's log lists the text on every screen (Vision OCR on iOS, UI dump on
+Android), so a set can be checked without downloading it. iOS screens are
+opened with a `-screenshotRoute` launch argument, Android with
+`savorymind:///<route>` deep links.
+
 The fixture data is switched on by `EXPO_PUBLIC_SCREENSHOT_FIXTURES=1`, which is
 set only in that workflow. Store builds cannot carry it: `babel.config.js`
 refuses to bundle inside an EAS build when it is set, and
