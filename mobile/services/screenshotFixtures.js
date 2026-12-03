@@ -22,6 +22,24 @@ export const SCREENSHOT_MODE = process.env.EXPO_PUBLIC_SCREENSHOT_FIXTURES === '
 
 export const FIXTURE_TOKEN = 'screenshot-fixture-token';
 
+/**
+ * iOS only: the screen to open, passed as a launch argument
+ * (`xcrun simctl launch <device> net.savorymind.app -screenshotRoute bookings`).
+ * iOS simulators ask before opening custom-scheme deep links, so the iOS
+ * capture uses this instead; Android uses savorymind:/// deep links.
+ */
+export function screenshotRoute() {
+  if (!SCREENSHOT_MODE) return null;
+  try {
+    const { Platform, Settings } = require('react-native');
+    if (Platform.OS !== 'ios') return null;
+    const route = Settings.get('screenshotRoute');
+    return typeof route === 'string' && /^[a-z-]+$/.test(route) ? route : null;
+  } catch {
+    return null;
+  }
+}
+
 function isoDay(offsetDays = 0) {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);

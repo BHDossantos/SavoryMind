@@ -68,8 +68,11 @@ for entry in "${DEVICES[@]}"; do
   while IFS='|' read -r order name route <&3; do
     case "$order" in ''|'#'*) continue ;; esac
     if [ -n "$route" ]; then
-      xcrun simctl openurl "$udid" "savorymind:///$route"
-      sleep 8
+      # Relaunch with the screen as a launch argument (read by the fixture
+      # mode); the simulator would ask before opening a custom-scheme link.
+      xcrun simctl terminate "$udid" "$BUNDLE_ID" >/dev/null 2>&1 || true
+      xcrun simctl launch "$udid" "$BUNDLE_ID" -screenshotRoute "$route" >/dev/null
+      sleep 20
     fi
     shot "$udid" "$OUT/$folder/${order}-${name}.png"
   done 3< "$HERE/routes.txt"

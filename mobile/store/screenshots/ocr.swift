@@ -15,5 +15,5 @@ for path in CommandLine.arguments.dropFirst() {
     request.recognitionLevel = .fast
     try? VNImageRequestHandler(cgImage: cg, options: [:]).perform([request])
     let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-    print("\((path as NSString).lastPathComponent) :: " + lines.prefix(18).joined(separator: " | "))
+    print("\((path as NSString).lastPathComponent) :: " + lines.prefix(60).joined(separator: " | "))
 }
