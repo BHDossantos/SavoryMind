@@ -1,0 +1,77 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 B&B Global Services",
+    "categories": [
+      "BUSINESS",
+      "FOOD_AND_DRINK"
+    ],
+    "info": {
+      "en-US": {
+        "title": "SavoryMind: Restaurant Manager",
+        "subtitle": "Bookings, margins and reviews",
+        "promoText": "See tonight's bookings, which dishes actually make money and what guests keep saying in reviews. One app for the owner, the floor and the kitchen.",
+        "description": "SavoryMind is a back-office app for independent restaurants. It puts tonight's bookings, the dishes that actually make you money, what guests are saying and who is on shift in one place, on the phone you already carry through service.\n\nBOOKINGS\n• See today's bookings and covers at a glance, add walk-ins and phone bookings in seconds.\n• Share your own booking link on WhatsApp or Instagram. Guests book without creating an account.\n• Get a text when a new booking lands, and publish today's menu: it goes out by SMS at 11am to the regulars who opted in.\n\nMENU AND MARGINS\n• Every dish with its price, food cost, margin and orders over the last 30 days.\n• Low-margin dishes stand out, so you know which price or portion to look at first.\n• Forecasts for the next service: which dishes will sell and roughly how much they will bring in.\n\nREVIEWS\n• Add guest reviews and see positive, neutral and negative at a glance.\n• SavoryMind groups what people mention most, like wait times, noise, the pasta or the staff, so a pattern shows up before it costs you a star.\n\nSTAFF AND KITCHEN\n• Team list with roles and shifts, clock in and clock out from the phone.\n• Alerts when someone is heading for too many hours, and a nudge when a busy night needs one more person.\n• Inventory counts, waste log, kitchen timing, take orders at the table and a kitchen display.\n\nA DAILY PLAN\nThe dashboard opens with today's bookings and covers, a health score for money, operations, guests, staff and marketing, and a short list of things worth doing today, each linked to the screen where you do it.\n\nFOR PEOPLE WHO LOVE FOOD\nSavoryMind also has a side for guests and home cooks: snap a menu to get a suggestion for what to order, wine and drink pairings, recipes from what's in your pantry, and restaurants to discover and book.\n\nAvailable in English, Italian, Spanish, Portuguese and French. You need a SavoryMind account to use the app. Sign in with email, Google or Apple.\n\nQuestions or ideas? Write to hello@savorymind.net. A person reads every message.\n\nPrivacy policy: https://savorymind.net/legal/privacy\nTerms: https://savorymind.net/legal/terms",
+        "keywords": [
+          "bookings",
+          "reservations",
+          "menu",
+          "food cost",
+          "margin",
+          "reviews",
+          "staff",
+          "shifts",
+          "inventory",
+          "waste",
+          "kitchen",
+          "trattoria"
+        ],
+        "releaseNotes": "First release on the App Store. Bookings, menu margins, review themes, staff shifts and a daily plan for your restaurant. Tell us what to build next at hello@savorymind.net.",
+        "marketingUrl": "https://savorymind.net",
+        "supportUrl": "https://savorymind.net/support",
+        "privacyPolicyUrl": "https://savorymind.net/legal/privacy"
+      },
+      "it": {
+        "title": "SavoryMind per Ristoranti",
+        "subtitle": "Prenotazioni, menù, recensioni",
+        "promoText": "Le prenotazioni di stasera, i piatti che fanno guadagnare e cosa dicono i clienti nelle recensioni. Un'app per titolare, sala e cucina.",
+        "description": "SavoryMind è l'app di gestione per ristoranti indipendenti. Le prenotazioni di stasera, i piatti che fanno davvero guadagnare, cosa dicono i clienti e chi è in turno: tutto in un posto, sul telefono che hai già in tasca durante il servizio.\n\nPRENOTAZIONI\n• Prenotazioni e coperti di oggi a colpo d'occhio, aggiungi in pochi secondi chi chiama o passa senza prenotare.\n• Condividi il tuo link di prenotazione su WhatsApp o Instagram. I clienti prenotano senza creare un account.\n• Ricevi un SMS a ogni nuova prenotazione e pubblica il menù del giorno: alle 11 parte per SMS ai clienti abituali che hanno dato il consenso.\n\nMENÙ E MARGINI\n• Ogni piatto con prezzo, food cost, margine e ordini degli ultimi 30 giorni.\n• I piatti con margine basso saltano all'occhio, così sai quale prezzo o porzione guardare per primo.\n• Previsioni per il prossimo servizio: quali piatti usciranno di più e quanto porteranno, più o meno.\n\nRECENSIONI\n• Inserisci le recensioni e vedi subito positive, neutre e negative.\n• SavoryMind raggruppa i temi più citati, come attese, rumore, la pasta o il personale, così vedi un problema prima che ti costi una stella.\n\nPERSONALE E CUCINA\n• Squadra con ruoli e turni, timbratura di entrata e uscita dal telefono.\n• Avvisi quando qualcuno sta facendo troppe ore e un suggerimento quando una serata piena richiede una persona in più.\n• Inventario, registro degli sprechi, tempi di cucina, comande al tavolo e schermo per la cucina.\n\nUN PIANO PER OGNI GIORNO\nLa dashboard si apre con prenotazioni e coperti di oggi, un punteggio di salute per conti, operatività, clienti, personale e marketing, e poche cose da fare oggi, ognuna collegata alla schermata giusta.\n\nPER CHI AMA IL CIBO\nSavoryMind ha anche un lato per clienti e cuochi di casa: fotografa un menù per un consiglio su cosa ordinare, abbinamenti di vino e bevande, ricette con quello che hai in dispensa, ristoranti da scoprire e prenotare.\n\nDisponibile in italiano, inglese, spagnolo, portoghese e francese. Serve un account SavoryMind. Accedi con email, Google o Apple.\n\nDomande o idee? Scrivi a hello@savorymind.net. Ogni messaggio lo legge una persona.\n\nPrivacy: https://savorymind.net/legal/privacy\nTermini: https://savorymind.net/legal/terms",
+        "keywords": [
+          "prenotazioni",
+          "ristorante",
+          "menù",
+          "food cost",
+          "margini",
+          "recensioni",
+          "personale",
+          "turni",
+          "inventario",
+          "sprechi",
+          "cucina"
+        ],
+        "releaseNotes": "Prima versione sull'App Store. Prenotazioni, margini del menù, temi delle recensioni, turni del personale e un piano giornaliero per il tuo ristorante. Scrivici a hello@savorymind.net.",
+        "marketingUrl": "https://savorymind.net",
+        "supportUrl": "https://savorymind.net/support",
+        "privacyPolicyUrl": "https://savorymind.net/legal/privacy"
+      }
+    },
+    "advisory": {
+      "alcoholTobaccoOrDrugUseOrReferences": "INFREQUENT_OR_MILD",
+      "contests": "NONE",
+      "gamblingSimulated": "NONE",
+      "horrorOrFearThemes": "NONE",
+      "matureOrSuggestiveThemes": "NONE",
+      "medicalOrTreatmentInformation": "NONE",
+      "profanityOrCrudeHumor": "NONE",
+      "sexualContentGraphicAndNudity": "NONE",
+      "sexualContentOrNudity": "NONE",
+      "violenceCartoonOrFantasy": "NONE",
+      "violenceRealistic": "NONE",
+      "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+      "gambling": false,
+      "unrestrictedWebAccess": false,
+      "kidsAgeBand": null,
+      "seventeenPlus": false
+    }
+  }
+}

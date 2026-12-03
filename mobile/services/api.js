@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { SCREENSHOT_MODE, FIXTURE_TOKEN, fixtureRequest } from './screenshotFixtures';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://api.savorymind.net';
 
@@ -13,7 +14,9 @@ const ACCESS_KEY = 'sm_auth_token';
 const REFRESH_KEY = 'sm_refresh_token';
 
 export const tokenStore = {
-  getAccess: () => SecureStore.getItemAsync(ACCESS_KEY),
+  // Screenshot fixture mode (never in store builds, see screenshotFixtures.js)
+  // pretends a session exists so the real screens render fixture data.
+  getAccess: () => (SCREENSHOT_MODE ? Promise.resolve(FIXTURE_TOKEN) : SecureStore.getItemAsync(ACCESS_KEY)),
   setAccess: (t) => SecureStore.setItemAsync(ACCESS_KEY, t),
   getRefresh: () => SecureStore.getItemAsync(REFRESH_KEY),
   setRefresh: (t) => SecureStore.setItemAsync(REFRESH_KEY, t),
@@ -69,6 +72,7 @@ async function tryRefresh() {
 }
 
 async function request(path, options = {}, _didRefresh = false) {
+  if (SCREENSHOT_MODE) return fixtureRequest(path, options);
   const { expectedAccessToken, ...fetchOptions } = options;
   const token = await tokenStore.getAccess();
   if (expectedAccessToken !== undefined && token !== expectedAccessToken) throw new Error('Account changed. Sign into the purchasing account and restore; do not buy again.');

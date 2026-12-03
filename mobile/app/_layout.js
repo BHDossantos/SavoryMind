@@ -8,6 +8,7 @@ import { C } from '../constants/colors';
 // Importing here (rather than per-screen) guarantees t() works the
 // instant any screen renders.
 import { initI18n } from '../services/i18n';
+import { SCREENSHOT_MODE, screenshotRoute } from '../services/screenshotFixtures';
 
 function RootLayoutNav() {
   const { user, loading } = useAuth();
@@ -32,6 +33,16 @@ function RootLayoutNav() {
       else router.replace('/(restaurant)/dashboard');
     }
   }, [user, loading, segments]);
+
+  // Store-screenshot fixture mode only (never in store builds): open the
+  // screen named by the iOS launch argument once the fixture session is up.
+  useEffect(() => {
+    if (!SCREENSHOT_MODE || loading || !user) return undefined;
+    const route = screenshotRoute();
+    if (!route) return undefined;
+    const timer = setTimeout(() => router.push(`/${route}`), 1500);
+    return () => clearTimeout(timer);
+  }, [user, loading]);
 
   if (loading) {
     return (

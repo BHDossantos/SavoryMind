@@ -34,6 +34,30 @@ updates:
       # as one deliberate change instead.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # React Native and its native libraries are also pinned by the Expo
+      # SDK, and a 0.x "minor" (react-native 0.83 -> 0.88) is a breaking
+      # SDK move. The 1 Dec grouped bump did exactly that and broke npm ci,
+      # Jest and the native builds. Move these with the SDK, on purpose.
+      - dependency-name: react-native
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-test-renderer
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-reanimated
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-worklets
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-screens
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-safe-area-context
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-gesture-handler
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-svg
+        update-types: ["version-update:semver-minor"]
     groups:
       npm-mobile-minor-patch:
         update-types: ["minor", "patch"]

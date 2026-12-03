@@ -33,6 +33,20 @@ export default function RestaurantLayout() {
       {/* Live ordering + kitchen display — reachable from More / the dashboard. */}
       <Tabs.Screen name="take-order"      options={{ href: null }} />
       <Tabs.Screen name="kitchen-display" options={{ href: null }} />
+      {/* Reached from More and the dashboard quick actions. Expo Router adds
+          every undeclared file in this folder as an extra tab, which put 11
+          raw route names ("crm", "stafftime", ...) in the tab bar. */}
+      <Tabs.Screen name="bookings"        options={{ href: null }} />
+      <Tabs.Screen name="crm"             options={{ href: null }} />
+      <Tabs.Screen name="kitchen"         options={{ href: null }} />
+      <Tabs.Screen name="marketing"       options={{ href: null }} />
+      <Tabs.Screen name="predictions"     options={{ href: null }} />
+      <Tabs.Screen name="reports"         options={{ href: null }} />
+      <Tabs.Screen name="staff"           options={{ href: null }} />
+      <Tabs.Screen name="stafftime"       options={{ href: null }} />
+      <Tabs.Screen name="training"        options={{ href: null }} />
+      <Tabs.Screen name="trends"          options={{ href: null }} />
+      <Tabs.Screen name="waste"           options={{ href: null }} />
     </Tabs>
   );
 }

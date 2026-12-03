@@ -1,0 +1,33 @@
+SavoryMind is a back-office app for independent restaurants. It puts tonight's bookings, the dishes that actually make you money, what guests are saying and who is on shift in one place, on the phone you already carry through service.
+
+BOOKINGS
+• See today's bookings and covers at a glance, add walk-ins and phone bookings in seconds.
+• Share your own booking link on WhatsApp or Instagram. Guests book without creating an account.
+• Get a text when a new booking lands, and publish today's menu: it goes out by SMS at 11am to the regulars who opted in.
+
+MENU AND MARGINS
+• Every dish with its price, food cost, margin and orders over the last 30 days.
+• Low-margin dishes stand out, so you know which price or portion to look at first.
+• Forecasts for the next service: which dishes will sell and roughly how much they will bring in.
+
+REVIEWS
+• Add guest reviews and see positive, neutral and negative at a glance.
+• SavoryMind groups what people mention most, like wait times, noise, the pasta or the staff, so a pattern shows up before it costs you a star.
+
+STAFF AND KITCHEN
+• Team list with roles and shifts, clock in and clock out from the phone.
+• Alerts when someone is heading for too many hours, and a nudge when a busy night needs one more person.
+• Inventory counts, waste log, kitchen timing, take orders at the table and a kitchen display.
+
+A DAILY PLAN
+The dashboard opens with today's bookings and covers, a health score for money, operations, guests, staff and marketing, and a short list of things worth doing today, each linked to the screen where you do it.
+
+FOR PEOPLE WHO LOVE FOOD
+SavoryMind also has a side for guests and home cooks: snap a menu to get a suggestion for what to order, wine and drink pairings, recipes from what's in your pantry, and restaurants to discover and book.
+
+Available in English, Italian, Spanish, Portuguese and French. You need a SavoryMind account to use the app. Sign in with email, Google or Apple.
+
+Questions or ideas? Write to hello@savorymind.net. A person reads every message.
+
+Privacy policy: https://savorymind.net/legal/privacy
+Terms: https://savorymind.net/legal/terms
