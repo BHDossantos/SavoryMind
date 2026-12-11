@@ -7,6 +7,8 @@ import LoadingSpinner from "../../components/LoadingSpinner";
 
 // Indicative price shown on the card. The real charge comes from the Stripe
 // Price (STRIPE_RESTAURANT_PRICE_ID) — keep this label in sync with it.
+// The annual (€690/year) and founders (€149, Jan–Mar 2027) labels live in
+// the locale files; the API lists which plans can be bought (status.plans).
 const PRICE_LABEL = "€69";
 const PRICE_PERIOD = "/mo";
 
@@ -58,11 +60,11 @@ export default function RestaurantBillingPage() {
     return () => clearInterval(timer);
   }, [checkoutResult, status?.is_pro]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const startCheckout = async () => {
-    setActionLoading(true);
+  const startCheckout = async (plan = "monthly") => {
+    setActionLoading(plan);
     setError(null);
     try {
-      const { url } = await api.createRestaurantCheckout();
+      const { url } = await api.createRestaurantCheckout(plan);
       window.location.href = url;
     } catch (e) {
       setError(e.message);
@@ -87,6 +89,8 @@ export default function RestaurantBillingPage() {
   const pro = (status && status.is_pro) || user?.plan === "pro";
   const billingLive = status?.billing_configured;
   const trialDays = status?.trial_days || 0;
+  // Older API responses have no plan list: only the monthly plan existed.
+  const plans = Array.isArray(status?.plans) ? status.plans : ["monthly"];
   const periodEnd = status?.current_period_end
     ? new Date(status.current_period_end).toLocaleDateString(i18n.language)
     : null;
@@ -130,10 +134,15 @@ export default function RestaurantBillingPage() {
             <div>
               <h2 className="text-lg font-bold text-gray-900">{t("restaurantBillingPage.onPlan")}</h2>
               <p className="text-sm text-gray-500">
-                {status?.subscription_status === "trialing" ? (
+                {status?.cancel_at_period_end ? (
+                  <>
+                    {t("restaurantBillingPage.subActive")}
+                    {periodEnd && ` ${t("restaurantBillingPage.endsOn", { date: periodEnd })}`}
+                  </>
+                ) : status?.subscription_status === "trialing" ? (
                   <>
                     {t("restaurantBillingPage.trialActive")}
-                    {periodEnd && ` ${t("restaurantBillingPage.trialEnds", { date: periodEnd })}`}
+                    {periodEnd && ` ${t("restaurantBillingPage.trialEndsNoCard", { date: periodEnd })}`}
                   </>
                 ) : (
                   <>
@@ -181,16 +190,49 @@ export default function RestaurantBillingPage() {
             ))}
 
             <button
-              onClick={startCheckout}
-              disabled={actionLoading || !billingLive}
+              onClick={() => startCheckout("monthly")}
+              disabled={Boolean(actionLoading) || !billingLive}
               className="w-full bg-brand-600 text-white font-semibold py-3 rounded-xl hover:bg-brand-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
             >
-              {actionLoading
+              {actionLoading === "monthly"
                 ? t("restaurantBillingPage.startingCheckout")
                 : trialDays > 0
                   ? t("restaurantBillingPage.startTrial", { days: trialDays })
                   : t("restaurantBillingPage.subscribeCta", { price: PRICE_LABEL, period: PRICE_PERIOD })}
             </button>
+            {billingLive && trialDays > 0 && (
+              <p className="text-xs text-gray-500 text-center">{t("restaurantBillingPage.trialNoCard")}</p>
+            )}
+
+            {billingLive && plans.includes("annual") && (
+              <button
+                onClick={() => startCheckout("annual")}
+                disabled={Boolean(actionLoading)}
+                className="w-full bg-white border-2 border-brand-200 text-brand-700 font-semibold py-3 rounded-xl hover:border-brand-400 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+              >
+                {actionLoading === "annual"
+                  ? t("restaurantBillingPage.startingCheckout")
+                  : t("restaurantBillingPage.annualCta")}
+              </button>
+            )}
+
+            {billingLive && plans.includes("founders") && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-2">
+                <p className="text-sm font-semibold text-amber-900">{t("restaurantBillingPage.foundersTitle")}</p>
+                <p className="text-xs text-amber-800">
+                  {t("restaurantBillingPage.foundersNote", { spots: status?.founders_spots || 10 })}
+                </p>
+                <button
+                  onClick={() => startCheckout("founders")}
+                  disabled={Boolean(actionLoading)}
+                  className="w-full bg-amber-600 text-white font-semibold py-2.5 rounded-xl hover:bg-amber-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                >
+                  {actionLoading === "founders"
+                    ? t("restaurantBillingPage.startingCheckout")
+                    : t("restaurantBillingPage.foundersCta")}
+                </button>
+              </div>
+            )}
 
             {!billingLive && (
               <p className="text-xs text-amber-600 text-center">{t("restaurantBillingPage.billingOff")}</p>

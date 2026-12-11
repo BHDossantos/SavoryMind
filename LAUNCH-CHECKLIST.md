@@ -35,8 +35,10 @@ silently no-ops in production.
 
 | Secret | Used by | Notes |
 | --- | --- | --- |
-| `STRIPE_RESTAURANT_PRICE_ID` | Restaurant €99/mo subscription | **Shipped.** Set this (a recurring €99/mo Price id from the Stripe dashboard) to turn on the `/restaurant/billing` checkout. Leave unset and the page shows "billing not available yet". |
-| `STRIPE_RESTAURANT_TRIAL_DAYS` | Restaurant trial length | Optional. Set to `60` to run the pilot as "card now, first charge after 60 days"; leave unset/`0` to charge immediately (hand-managed conversion). |
+| `STRIPE_RESTAURANT_PRICE_ID` | Restaurant €69/month subscription | **Shipped.** Set this (a recurring €69/month Price id from the Stripe dashboard) to turn on the `/restaurant/billing` checkout. Leave unset and the page shows "billing not available yet". |
+| `STRIPE_RESTAURANT_ANNUAL_PRICE_ID` | Restaurant €690/year plan | Optional. A recurring €690/year Price id. Unset = the annual plan isn't offered. No trial on annual. |
+| `STRIPE_RESTAURANT_FOUNDERS_PRICE_ID` | Founding offer, €149 for January–March 2027 | Optional. A **one-time** €149 Price id. Unset = the founding offer isn't offered. On sale until 31 Dec 2026 (Rome time), first 10 restaurants; ends by itself on 31 March 2027. Needs `STRIPE_RESTAURANT_PRICE_ID` too. |
+| `STRIPE_RESTAURANT_TRIAL_DAYS` | Restaurant monthly-plan trial length | Optional. Defaults to `30` (the published "30-day free trial · no card required"): no card is asked at checkout and the subscription is cancelled at trial end if no card was added. Set `0` to switch the trial off. |
 
 ---
 
@@ -134,7 +136,7 @@ integrations:
   resend            (booking emails, reminders, briefings)
   twilio            (SMS alerts to restaurants)
   stripe_consumer   ($9.99/mo Premium)
-  stripe_restaurant (€99/mo restaurant plan)
+  stripe_restaurant (€69/month restaurant plan)
   anthropic         (Flavor, Mood-to-Meal, Snap-a-Menu)
   google_signin     (mobile native sign-in)
   apple_signin      (mobile native sign-in — required for iOS)
@@ -177,8 +179,10 @@ dashboards for the actual API response.
 The restaurant billing flow is **shipped** (`/restaurant/billing`,
 `/api/billing/restaurant/*`). Day 60 plan:
 
-1. In the Stripe dashboard, create a recurring **€99/mo** Price for the
-   restaurant product. Copy its `price_…` id.
+1. In the Stripe dashboard, create a recurring **€69/month** Price for the
+   restaurant product. Copy its `price_…` id. Optionally also create a
+   recurring **€690/year** Price and a **one-time €149** founding Price
+   (`STRIPE_RESTAURANT_ANNUAL_PRICE_ID` / `STRIPE_RESTAURANT_FOUNDERS_PRICE_ID`).
 2. Set the `STRIPE_RESTAURANT_PRICE_ID` GitHub secret to that id (and
    re-run the backend deploy). The existing `STRIPE_SECRET_KEY` +
    `STRIPE_WEBHOOK_SECRET` are reused — one webhook serves both products.
@@ -188,9 +192,11 @@ The restaurant billing flow is **shipped** (`/restaurant/billing`,
 4. Email pilot restaurants: "Trial ends soon — subscribe here:
    savorymind.net/restaurant/billing". They check out, the webhook flips
    their `plan` to `pro`, and the billing page shows "You're subscribed".
-5. (Optional) Set `STRIPE_RESTAURANT_TRIAL_DAYS=60` *before* onboarding a
-   cohort if you'd rather collect the card on day 1 with the first charge
-   deferred — Stripe then auto-converts, no day-60 email needed.
+5. The monthly plan starts with a 30-day free trial and no card
+   (`STRIPE_RESTAURANT_TRIAL_DAYS`, default `30`). Turn on Stripe's trial
+   reminder emails (Settings → Billing → Subscriptions and emails → free
+   trial messaging) so owners get a link to add a card before day 30;
+   without a card the subscription is cancelled when the trial ends.
 
 Entitlement note: a restaurant's `plan` becomes `pro` while the
 subscription is active/trialing, `free` when canceled. The dashboard is

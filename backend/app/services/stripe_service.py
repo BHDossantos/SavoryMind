@@ -12,6 +12,7 @@ show the upgrade screen — but the upgrade button reports billing isn't live.
 import logging
 from datetime import datetime, timezone
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 from ..core.config import settings
 
@@ -29,9 +30,11 @@ def is_configured() -> bool:
 
 
 def is_restaurant_configured() -> bool:
-    """True when Stripe can run the restaurant €99/mo checkout: SDK present,
-    secret key set, and a restaurant Price id configured. Independent of the
-    consumer Price so one product can ship before the other."""
+    """True when Stripe can run the restaurant €69/month checkout: SDK present,
+    secret key set, and the monthly restaurant Price id configured. Independent
+    of the consumer Price so one product can ship before the other. The annual
+    and founders Prices are optional extras on top of this (see
+    available_restaurant_plans)."""
     return bool(_stripe and settings.stripe_secret_key and settings.stripe_restaurant_price_id)
 
 
@@ -100,31 +103,188 @@ def create_checkout_session(user, customer_id: str) -> str:
     return session.url
 
 
-def create_restaurant_checkout_session(user, customer_id: str) -> str:
-    """Create the restaurant €99/mo subscription Checkout Session, return URL.
+# ── Restaurant plans ─────────────────────────────────────────────────────────
+# Published on /pricing and in /legal/refunds:
+#   monthly  — €69/month, 30-day free trial, no card required to start
+#   annual   — €690/year ("2 months free"), no trial
+#   founders — €149 paid upfront for January–March 2027, first 10 restaurants,
+#              on sale until 31 December; it does NOT turn into a paid plan
+#              automatically ("you continue after March 2027 only if you
+#              choose a plan").
+PLAN_MONTHLY = "monthly"
+PLAN_ANNUAL = "annual"
+PLAN_FOUNDERS = "founders"
+RESTAURANT_PLANS = (PLAN_MONTHLY, PLAN_ANNUAL, PLAN_FOUNDERS)
 
-    Mirrors create_checkout_session but uses the restaurant Price + restaurant
-    return paths, and adds a plan=restaurant metadata tag so the webhook can
-    set the right entitlement without re-reading account_type (defense in
-    depth — the webhook also checks account_type)."""
+_ROME = ZoneInfo("Europe/Rome")
+# Sale window: "Offerta fondatori, fino al 31 dicembre" (Rome time).
+FOUNDERS_SALE_ENDS = datetime(2027, 1, 1, 0, 0, tzinfo=_ROME)
+# The founding period covers January–March 2027 and ends here.
+FOUNDERS_ACCESS_ENDS = datetime(2027, 4, 1, 0, 0, tzinfo=_ROME)
+# "Ristoranti fondatori · solo i primi 10".
+FOUNDERS_SPOTS = 10
+# Marker written on a founders subscription once it is set to end with the
+# founding period, so the webhook schedules that end exactly once and never
+# overrides an owner who later chooses to continue in the billing portal.
+FOUNDERS_END_SCHEDULED_KEY = "founders_end_scheduled"
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def restaurant_price_ids() -> set:
+    """Every configured recurring restaurant Price a subscription item may
+    carry. The founders offer bills a one-time Price on the first invoice
+    and keeps the monthly Price as its single subscription item."""
+    return {p for p in (settings.stripe_restaurant_price_id,
+                        settings.stripe_restaurant_annual_price_id) if p}
+
+
+def founders_on_sale(now: Optional[datetime] = None) -> bool:
+    return (now or _now()) < FOUNDERS_SALE_ENDS
+
+
+def available_restaurant_plans(now: Optional[datetime] = None) -> list:
+    """Plans that can be bought right now, in display order. Empty when
+    restaurant billing isn't configured. Founders spots are counted at
+    checkout (a Stripe call), not here."""
+    if not is_restaurant_configured():
+        return []
+    plans = [PLAN_MONTHLY]
+    if settings.stripe_restaurant_annual_price_id:
+        plans.append(PLAN_ANNUAL)
+    if settings.stripe_restaurant_founders_price_id and founders_on_sale(now):
+        plans.append(PLAN_FOUNDERS)
+    return plans
+
+
+def restaurant_trial_days(user) -> int:
+    """Trial length the monthly plan gives this owner: the configured days,
+    but only on a first subscription so the free trial can't be restarted
+    by cancelling and subscribing again."""
+    if settings.stripe_restaurant_trial_days <= 0:
+        return 0
+    if getattr(user, "stripe_subscription_id", None):
+        return 0
+    return settings.stripe_restaurant_trial_days
+
+
+def founders_spots_taken() -> int:
+    """Founders subscriptions sold so far, counted in Stripe (any status, so a
+    refunded or cancelled founder still holds the spot). Stripe Search is
+    eventually consistent (about a minute), so two purchases in the same
+    minute could both get through at the last spot. Raises on provider
+    errors; the caller fails closed."""
+    stripe = _restaurant_client()
+    taken = 0
+    page = None
+    while True:
+        kwargs = {"query": f"metadata['plan']:'{PLAN_FOUNDERS}'", "limit": 100}
+        if page:
+            kwargs["page"] = page
+        result = stripe.Subscription.search(**kwargs)
+        taken += len(result.get("data") or [])
+        if not result.get("has_more") or taken >= FOUNDERS_SPOTS:
+            return taken
+        page = result.get("next_page")
+
+
+def create_restaurant_checkout_session(user, customer_id: str, plan: str = PLAN_MONTHLY) -> str:
+    """Create a restaurant subscription Checkout Session, return its URL.
+
+    monthly  — the €69/month Price. While a trial applies the session uses
+               payment_method_collection="if_required", so Checkout asks for
+               no card (nothing is due today), and
+               trial_settings.end_behavior.missing_payment_method="cancel", so
+               if the owner never adds a card the subscription is cancelled
+               when the trial ends — nothing is ever charged — and the
+               customer.subscription.deleted webhook drops the plan to free.
+               ("pause" would leave a paused subscription behind; the terms
+               say the trial "is never charged" and you only pay if you
+               choose a plan, which "cancel" matches.)
+    annual   — the €690/year Price, charged now, no trial.
+    founders — the one-time €149 Price is billed on the first invoice (paid
+               now), with the monthly Price as the subscription's only item
+               on a trial that ends 1 April 2027 00:00 Rome time. The webhook
+               then sets cancel_at_period_end (mark_founders_subscription_ending)
+               so it ends with the founding period instead of rolling into
+               €69/month.
+
+    Every session carries plan=restaurant metadata so the webhook can tell
+    the products apart (it also checks account_type and the Price)."""
+    if plan not in available_restaurant_plans():
+        raise ValueError(f"Restaurant plan {plan!r} is not available")
     stripe = _restaurant_client()
     base = settings.frontend_url.rstrip("/")
+    monthly_item = {"price": settings.stripe_restaurant_price_id, "quantity": 1}
     params = dict(
         mode="subscription",
         customer=customer_id,
-        line_items=[{"price": settings.stripe_restaurant_price_id, "quantity": 1}],
+        line_items=[monthly_item],
         success_url=f"{base}{settings.stripe_restaurant_success_path}",
         cancel_url=f"{base}{settings.stripe_restaurant_cancel_path}",
         client_reference_id=str(user.id),
-        metadata={"user_id": str(user.id), "plan": "restaurant"},
+        metadata={"user_id": str(user.id), "plan": "restaurant", "offer": plan},
         allow_promotion_codes=True,
     )
-    if settings.stripe_restaurant_trial_days > 0:
+    if plan == PLAN_MONTHLY:
+        trial_days = restaurant_trial_days(user)
+        if trial_days > 0:
+            params["payment_method_collection"] = "if_required"
+            params["subscription_data"] = {
+                "trial_period_days": trial_days,
+                "trial_settings": {"end_behavior": {"missing_payment_method": "cancel"}},
+                "metadata": {"plan": PLAN_MONTHLY},
+            }
+    elif plan == PLAN_ANNUAL:
+        params["line_items"] = [
+            {"price": settings.stripe_restaurant_annual_price_id, "quantity": 1}
+        ]
+        params["subscription_data"] = {"metadata": {"plan": PLAN_ANNUAL}}
+    elif plan == PLAN_FOUNDERS:
+        params["line_items"] = [
+            monthly_item,
+            {"price": settings.stripe_restaurant_founders_price_id, "quantity": 1},
+        ]
         params["subscription_data"] = {
-            "trial_period_days": settings.stripe_restaurant_trial_days
+            "trial_end": int(FOUNDERS_ACCESS_ENDS.timestamp()),
+            "metadata": {"plan": PLAN_FOUNDERS, "user_id": str(user.id)},
         }
+        # Checkout's summary shows the monthly Price "after the trial"; say
+        # plainly that the founding period ends by itself.
+        params["custom_text"] = {"submit": {"message": (
+            "Offerta fondatori: €149 per gennaio–marzo 2027. Termina il 31 marzo 2027 "
+            "e non si rinnova da sola: i €69/mese partono solo se scegli di continuare. / "
+            "Founding offer: €149 for January–March 2027. It ends on 31 March 2027 and "
+            "does not renew by itself: €69/month only starts if you choose to continue."
+        )}}
     session = stripe.checkout.Session.create(**params)
     return session.url
+
+
+def is_founders_subscription(sub) -> bool:
+    return ((sub or {}).get("metadata") or {}).get("plan") == PLAN_FOUNDERS
+
+
+def founders_end_needs_scheduling(sub) -> bool:
+    """True for a founders subscription the webhook hasn't yet set to end
+    with the founding period."""
+    if not is_founders_subscription(sub) or sub.get("status") == "canceled":
+        return False
+    return (sub.get("metadata") or {}).get(FOUNDERS_END_SCHEDULED_KEY) != "1"
+
+
+def mark_founders_subscription_ending(subscription_id: str):
+    """Set a founders subscription to end when the founding period (its trial)
+    ends, and record that this was done. Raises on provider errors so the
+    webhook answers 503 and Stripe redelivers the event."""
+    stripe = _restaurant_client()
+    return stripe.Subscription.modify(
+        subscription_id,
+        cancel_at_period_end=True,
+        metadata={FOUNDERS_END_SCHEDULED_KEY: "1"},
+    )
 
 
 def retrieve_subscription(subscription_id: str):
