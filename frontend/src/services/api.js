@@ -180,7 +180,7 @@ export const api = {
 
   // Restaurant €99/mo subscription
   getRestaurantBillingStatus: () => request("/api/billing/restaurant/status"),
-  createRestaurantCheckout: () => request("/api/billing/restaurant/checkout", { method: "POST" }),
+  createRestaurantCheckout: (plan = "monthly") => request("/api/billing/restaurant/checkout", { method: "POST", body: JSON.stringify({ plan }) }),
   createRestaurantPortal: () => request("/api/billing/restaurant/portal", { method: "POST" }),
 
   // OAuth — Spotify (real Authorization Code flow)

@@ -317,7 +317,7 @@ def health_deep(current_user=Depends(get_current_user_dep)):
     else:
         stripe_consumer_state = "dormant"
 
-    # Stripe restaurant €99/mo plan — needs the shared secret + webhook plus
+    # Stripe restaurant €69/month plan — needs the shared secret + webhook plus
     # its own Price id. Re-uses stripe_secret/webhook flags above.
     stripe_rest_price_set = bool(_settings.stripe_restaurant_price_id)
     if stripe_secret_set and stripe_rest_price_set and stripe_webhook_set:

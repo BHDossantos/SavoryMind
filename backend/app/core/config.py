@@ -134,17 +134,28 @@ class Settings(BaseSettings):
     stripe_success_path: str = "/consumer/upgrade?status=success"
     stripe_cancel_path: str = "/consumer/upgrade?status=cancel"
 
-    # Restaurant subscription (€99/mo pilot conversion). Separate recurring
-    # Price from the consumer plan so the two products bill independently.
-    # Dormant until stripe_restaurant_price_id is set — restaurant billing
-    # endpoints respond 503 and the billing page shows "not available yet".
-    #   stripe_restaurant_price_id — recurring Price for the restaurant plan
+    # Restaurant subscription (€69/month, published on /pricing). Separate
+    # recurring Price from the consumer plan so the two products bill
+    # independently. Dormant until stripe_restaurant_price_id is set —
+    # restaurant billing endpoints respond 503 and the billing page shows
+    # "not available yet".
+    #   stripe_restaurant_price_id          — recurring €69/month Price (required)
+    #   stripe_restaurant_annual_price_id   — recurring €690/year Price (optional)
+    #   stripe_restaurant_founders_price_id — ONE-TIME €149 Price for the
+    #       founding offer, January–March 2027 (optional)
+    # An optional Price left unset means that plan is simply not offered: the
+    # restaurant status endpoint lists only the plans that can be bought.
     # The shared stripe_secret_key + stripe_webhook_secret above also gate it.
     stripe_restaurant_price_id: str = ""
-    # Free-trial length for new restaurant subscriptions, in days. Set to 60
-    # to run the pilot as "card now, first charge after 60 days"; 0 charges
-    # immediately. Hand-managed pilots can leave this 0 and convert manually.
-    stripe_restaurant_trial_days: int = 0
+    stripe_restaurant_annual_price_id: str = ""
+    stripe_restaurant_founders_price_id: str = ""
+    # Free-trial length for the restaurant MONTHLY plan, in days. The site
+    # promises "30-day free trial · no card required", so while this is > 0
+    # Checkout does not ask for a card and the subscription is cancelled at
+    # the end of the trial if the owner never added one. 0 disables the trial
+    # (card collected, charged immediately). Override with
+    # STRIPE_RESTAURANT_TRIAL_DAYS; a blank value keeps this default.
+    stripe_restaurant_trial_days: int = 30
     # Where restaurant Checkout returns the owner. Appended to frontend_url.
     stripe_restaurant_success_path: str = "/restaurant/billing?status=success"
     stripe_restaurant_cancel_path: str = "/restaurant/billing?status=cancel"
@@ -156,7 +167,7 @@ class Settings(BaseSettings):
             raise ValueError("Set an explicit private key in the environment; shared defaults are disabled")
         return value
 
-    @field_validator("stripe_trial_days", "stripe_restaurant_trial_days", mode="before")
+    @field_validator("stripe_trial_days", mode="before")
     @classmethod
     def _blank_int_to_zero(cls, v):
         """The deploy passes these as env vars; an unset GitHub secret renders
@@ -164,6 +175,16 @@ class Settings(BaseSettings):
         crash startup. Treat blank as 0 (charge immediately / no trial)."""
         if v is None or (isinstance(v, str) and v.strip() == ""):
             return 0
+        return v
+
+    @field_validator("stripe_restaurant_trial_days", mode="before")
+    @classmethod
+    def _blank_restaurant_trial_to_default(cls, v):
+        """A blank STRIPE_RESTAURANT_TRIAL_DAYS keeps the published 30-day
+        trial instead of crashing startup or silently dropping the trial.
+        Set it to an explicit 0 to switch the trial off."""
+        if v is None or (isinstance(v, str) and v.strip() == ""):
+            return 30
         return v
 
     class Config:

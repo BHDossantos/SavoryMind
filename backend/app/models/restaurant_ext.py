@@ -51,7 +51,7 @@ class MenuBroadcast(Base):
     Created when the cron dispatches the round; click_count increments on
     /r/{slug}?b={id} hits. Bookings carry menu_broadcast_id when the diner
     converts within the attribution window. The restaurant dashboard rolls
-    this up into "X SMSs, Y clicks, Z bookings — €99/mo earned."
+    this up into "X SMSs, Y clicks, Z bookings — €69/month earned."
     """
     __tablename__ = "menu_broadcasts"
 

@@ -1,12 +1,14 @@
 """Tier-based feature entitlements for restaurants.
 
-The audit's proposed pricing tiers (€99 / €249 / €499). Each tier unlocks
-a superset of the previous tier's features. The `has_feature` helper is
-the gate the frontend and route guards consult.
+SavoryMind sells one restaurant plan today: €69/month or €690/year, plus the
+founding offer (€149 for January–March 2027). Every paying restaurant is
+"pro" and gets every feature. The starter / growth / pro tiers below are
+internal gates kept for a possible tiered price list later; they are not
+prices. The `has_feature` helper is the gate the frontend and route guards
+consult.
 
-Stripe wiring deferred: each tier maps to a STRIPE_RESTAURANT_PRICE_ID_*
-env var. When the operator hasn't created Prices yet, all paid users
-fall back to "pro" (entitled to everything) so the pilot keeps working.
+If tiered Stripe Prices are ever added, each tier maps to its own Price id.
+Until then all paid users fall back to "pro" (entitled to everything).
 
 | Tier    | Includes                                                 |
 | ------- | -------------------------------------------------------- |
