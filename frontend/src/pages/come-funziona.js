@@ -1,5 +1,5 @@
 /**
- * /come-funziona — 3-step how-it-works + demo video embed placeholder +
+ * /come-funziona — 3-step how-it-works + interactive product tour +
  * FAQ (DEVELOPER_NOTES §3.1). Copy hardcoded for crawlable HTML.
  * JSON-LD: FAQPage (§2.2 requires ≥8 Q&As here).
  */
@@ -7,6 +7,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import MarketingShell, { signupHref } from "../components/marketing/MarketingShell";
+import ProductTour from "../components/marketing/ProductTour";
 
 const STEPS = [
   {
@@ -121,18 +122,9 @@ export default function ComeFunziona() {
         </div>
       </section>
 
-      {/* Demo video placeholder — Bruno supplies the asset (§3.3) */}
+      {/* Interactive demo (the video slot can return here once Bruno supplies the asset) */}
       <section className="max-w-4xl mx-auto px-5 sm:px-6 pb-14 md:pb-20">
-        <div className="relative aspect-video w-full rounded-3xl bg-gradient-to-br from-stone-900 to-stone-800 border border-stone-700 shadow-2xl flex flex-col items-center justify-center text-center px-6 overflow-hidden">
-          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(249,115,22,0.25),transparent_55%)]" />
-          <span className="relative w-20 h-20 rounded-full bg-brand-600 flex items-center justify-center shadow-lg shadow-brand-900/50 mb-5">
-            <span className="block w-0 h-0 border-y-[14px] border-y-transparent border-l-[22px] border-l-white ml-1.5" aria-hidden="true" />
-          </span>
-          <p className="relative text-white text-xl font-extrabold">Video demo in arrivo</p>
-          <p className="relative text-stone-400 text-base mt-2">
-            La demo di 3 minuti: dall&rsquo;export vendite al primo piano di coaching.
-          </p>
-        </div>
+        <ProductTour />
       </section>
 
       {/* The 3 steps */}
