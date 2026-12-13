@@ -26,6 +26,9 @@ const SINGLE_ROUTES = [
   "/case-studies",
   "/contatti",
   "/per-chi-ama-il-cibo",
+  // Public guest wedges, linked from the home page hero.
+  "/discover/mood",
+  "/discover/menu",
   "/legal/privacy",
   "/legal/terms",
   "/legal/refunds",
