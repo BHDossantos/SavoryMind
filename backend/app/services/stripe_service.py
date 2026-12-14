@@ -123,6 +123,9 @@ FOUNDERS_SALE_ENDS = datetime(2027, 1, 1, 0, 0, tzinfo=_ROME)
 FOUNDERS_ACCESS_ENDS = datetime(2027, 4, 1, 0, 0, tzinfo=_ROME)
 # "Ristoranti fondatori · solo i primi 10".
 FOUNDERS_SPOTS = 10
+# A price ID alone must never activate a strictly limited offer. Until a durable,
+# atomic reservation spans session creation, expiry and payment, fail closed.
+FOUNDERS_INVENTORY_READY = False
 # Marker written on a founders subscription once it is set to end with the
 # founding period, so the webhook schedules that end exactly once and never
 # overrides an owner who later chooses to continue in the billing portal.
@@ -147,14 +150,14 @@ def founders_on_sale(now: Optional[datetime] = None) -> bool:
 
 def available_restaurant_plans(now: Optional[datetime] = None) -> list:
     """Plans that can be bought right now, in display order. Empty when
-    restaurant billing isn't configured. Founders spots are counted at
-    checkout (a Stripe call), not here."""
+    restaurant billing isn't configured. Founders stays unavailable until a
+    durable inventory reservation exists."""
     if not is_restaurant_configured():
         return []
     plans = [PLAN_MONTHLY]
     if settings.stripe_restaurant_annual_price_id:
         plans.append(PLAN_ANNUAL)
-    if settings.stripe_restaurant_founders_price_id and founders_on_sale(now):
+    if FOUNDERS_INVENTORY_READY and settings.stripe_restaurant_founders_price_id and founders_on_sale(now):
         plans.append(PLAN_FOUNDERS)
     return plans
 
