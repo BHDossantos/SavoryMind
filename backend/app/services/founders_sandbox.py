@@ -5,6 +5,8 @@ claim before creating/retrying the Stripe session; run reconciliation mutations
 in a new transaction. A completed signed webhook can schedule reconciliation,
 but state transitions use a fresh Stripe retrieve rather than webhook order.
 """
+import time
+
 from . import founders_inventory as inv
 
 
@@ -39,6 +41,10 @@ class FoundersSandbox:
             forbidden = {"api_key", "idempotency_key", "stripe_account"}
             if forbidden.intersection(params):
                 raise SandboxSessionMismatch("Per-request Stripe credentials are not allowed")
+            now = int(time.time())
+            expires_at = params.get("expires_at")
+            if type(expires_at) is not int or not now < expires_at <= now + 3600:
+                raise SandboxSessionMismatch("Use an immutable expiration within one hour")
             # The checkout caller must reuse the exact immutable parameters on
             # retries. If the outcome is ambiguous, keep the reservation held.
             p = {**params, "mode": "subscription", "metadata": {
