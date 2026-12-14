@@ -210,6 +210,9 @@ def _configure_all_plans(monkeypatch):
     _configure_restaurant_billing(monkeypatch)
     monkeypatch.setattr(settings, "stripe_restaurant_annual_price_id", "price_annual_dummy")
     monkeypatch.setattr(settings, "stripe_restaurant_founders_price_id", "price_founders_dummy")
+    from app.services import stripe_service
+    # Exercise the dormant implementation separately from its release gate.
+    monkeypatch.setattr(stripe_service, "FOUNDERS_INVENTORY_READY", True)
 
 
 def test_trial_days_blank_env_keeps_30_and_zero_disables(monkeypatch):
@@ -354,6 +357,19 @@ def test_checkout_passes_plan_through(client, monkeypatch):
     r = _checkout(client, token, "annual")
     assert r.status_code == 200 and r.json()["url"].endswith("/annual")
     assert seen == ["annual"]
+
+
+def test_founders_inventory_gate_blocks_checkout_even_with_configured_price(client, monkeypatch):
+    from app.services import stripe_service
+    _configure_all_plans(monkeypatch)
+    monkeypatch.setattr(stripe_service, "FOUNDERS_INVENTORY_READY", False)
+    monkeypatch.setattr(stripe_service, "_now", lambda: datetime(2026, 12, 11, tzinfo=timezone.utc))
+    token, _ = _register_restaurant(client)
+    seen = []
+    _stub_customer_and_session(monkeypatch, seen)
+    assert stripe_service.available_restaurant_plans() == ["monthly", "annual"]
+    assert _checkout(client, token, "founders").status_code == 409
+    assert seen == []
 
 
 def test_founders_checkout_refused_when_spots_taken(client, monkeypatch):
