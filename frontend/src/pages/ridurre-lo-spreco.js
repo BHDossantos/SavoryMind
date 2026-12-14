@@ -32,7 +32,7 @@ const TACTICS = [
   {
     n: "5",
     title: "Coinvolgi lo staff, con i numeri giusti",
-    body: "Lo spreco si riduce in cucina, persona per persona. Condividi cifre concrete e rispettose — «questa settimana €X di scarto su questa stazione» — e trasformale in obiettivi settimanali. Il tono conta: costruttivo, mai punitivo.",
+    body: "Lo spreco si riduce in cucina, persona per persona. Condividi cifre concrete e rispettose — «questa settimana €45 di scarto su questa stazione» — e trasformale in obiettivi settimanali. Il tono conta: costruttivo, mai punitivo.",
   },
 ];
 
