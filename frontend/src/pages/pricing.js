@@ -18,8 +18,8 @@ const FAQS = [
     a: "Un punto vendita con la propria cucina e il proprio staff. Ogni sede ha il suo abbonamento; se gestisci più locali scrivici e li riuniamo in un'unica dashboard con confronto tra sedi.",
   },
   {
-    q: "Quando pago i €2 a tavolo?",
-    a: "Solo quando un cliente arrivato tramite SavoryMind si siede al tavolo. Mai sui clienti che prenotano dal tuo sito, da Google o da Instagram, mai sui no-show e mai sulle cancellazioni.",
+    q: "La richiesta di prenotazione fa scattare il costo di €2?",
+    a: "No. I €2 si applicano solo quando un tavolo arrivato tramite SavoryMind viene fatto accomodare. La richiesta o la conferma, da sole, non fanno scattare il costo. Non contano cancellazioni, mancate presentazioni e prenotazioni dai tuoi canali.",
   },
   {
     q: "Posso disdire quando voglio?",
@@ -64,7 +64,7 @@ export default function PricingIT() {
   return (
     <MarketingShell lang="it" altHref="/en/pricing">
       <Head>
-        <title>Prezzi — SavoryMind per ristoranti | €69/mese, zero commissioni</title>
+        <title>Prezzi — SavoryMind per ristoranti | €69/mese + €2 per tavolo SavoryMind accomodato</title>
         <meta
           name="description"
           content="€69/mese o €690/anno, zero commissioni sui tuoi clienti, €2 a tavolo seduto solo per i clienti che ti porta SavoryMind. Offerta fondatori fino al 31 dicembre: gennaio-marzo a €149."
