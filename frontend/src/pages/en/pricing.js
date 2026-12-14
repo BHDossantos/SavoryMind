@@ -17,8 +17,8 @@ const FAQS = [
     a: "A venue with its own kitchen and its own staff. Each venue has its own subscription; if you run several, write to us and we bring them together in one dashboard with venue-by-venue comparison.",
   },
   {
-    q: "When do I pay the €2 per table?",
-    a: "Only when a diner who came through SavoryMind is seated. Never on diners who book from your website, Google or Instagram, never on no-shows and never on cancellations.",
+    q: "Does a booking request trigger the €2 fee?",
+    a: "No. The €2 fee applies only after a party that SavoryMind brought is seated. A request or confirmation alone does not trigger it. Cancellations, no-shows, and bookings from your own channels do not count.",
   },
   {
     q: "Can I cancel whenever I want?",
@@ -63,7 +63,7 @@ export default function PricingEN() {
   return (
     <MarketingShell lang="en" altHref="/pricing">
       <Head>
-        <title>Pricing — SavoryMind for restaurants | €69/month, no commission</title>
+        <title>Pricing — SavoryMind for restaurants | €69/month + €2 per SavoryMind-seated party</title>
         <meta
           name="description"
           content="€69/month or €690/year, no commission on your own diners, €2 per seated party only for diners SavoryMind brings. Founding offer until 31 December: January to March for €149."
