@@ -2303,7 +2303,7 @@
   },
   "restaurantBillingPage": {
     "title": "SavoryMind for Restaurants",
-    "subtitle": "Real-time bookings, alerts, and AI intelligence — €99/month.",
+    "subtitle": "Real-time bookings, alerts, and AI intelligence.",
     "successActive": "🎉 You're subscribed — everything's unlocked. Thank you!",
     "successActivating": "Payment received — activating your subscription, one moment…",
     "successPending": "Payment received. If it's not active yet, refresh in a few seconds.",

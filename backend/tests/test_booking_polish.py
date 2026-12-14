@@ -106,3 +106,16 @@ def test_customer_notes_update(client, db_session):
     )
     assert res.status_code == 200, res.text
     assert res.json()["customer_notes"] == "Allergic to shellfish. VIP."
+
+
+def test_ics_does_not_expose_booking_notes(client, db_session):
+    user_id, _, _ = _onboard_restaurant(client, email="ownics@example.com")
+    b = Booking(user_id=user_id, customer_name="Marco",
+                customer_phone="+393334445566",
+                date=date.today() + timedelta(days=3),
+                time_slot="20:00", party_size=2, status="confirmed",
+                notes="Severe peanut allergy")
+    db_session.add(b); db_session.commit(); db_session.refresh(b)
+    res = client.get(f"/api/public/restaurants/bookings/{b.id}/ics")
+    assert res.status_code == 200
+    assert "peanut" not in res.text
