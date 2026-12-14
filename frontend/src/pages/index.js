@@ -360,11 +360,11 @@ export default function HomeIT() {
                 Inizia la prova gratuita di 30 giorni
               </Link>
               <Link
-                href="/come-funziona"
-                onClick={() => track("marketing_cta_click", { page: "home_it", cta: "hero_demo" })}
+                href="/contatti"
+                onClick={() => track("marketing_cta_click", { page: "home_it", cta: "hero_book_demo" })}
                 className="w-full sm:w-auto bg-white border-2 border-stone-300 hover:border-stone-400 text-stone-800 text-lg font-bold px-8 py-4 rounded-2xl transition-colors"
               >
-                Guarda la demo di 3 minuti
+                Prenota una demo
               </Link>
             </div>
             <p className="text-base font-semibold text-stone-500 mt-6">
@@ -428,7 +428,7 @@ export default function HomeIT() {
           </div>
           <div className="text-center mt-10">
             <Link href="/come-funziona" className="text-base font-bold text-brand-700 hover:text-brand-600">
-              Guarda la demo di 3 minuti →
+              Scopri come funziona →
             </Link>
           </div>
         </section>

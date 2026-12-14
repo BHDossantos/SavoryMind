@@ -323,7 +323,7 @@ def menu_broadcast_stats(
     """Rolling 7-day rollup of the daily menu SMS broadcast: how many
     customers were messaged, how many tapped the link, and how many
     bookings were attributed back. The number the operator looks at
-    before deciding whether €99/mo is worth it."""
+    before deciding whether €69/month is worth it."""
     _require_restaurant(current_user)
     cutoff = date.today() - timedelta(days=6)  # inclusive 7-day window
 

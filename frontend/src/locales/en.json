@@ -2330,7 +2330,14 @@
     "feat_intelligence": "AI restaurant intelligence",
     "feat_intelligence_desc": "Sentiment, predictions, inventory, staff insights, Ask Flavor.",
     "feat_link": "Your booking link",
-    "feat_link_desc": "Share one link — your diners book without an account."
+    "feat_link_desc": "Share one link — your diners book without an account.",
+    "trialNoCard": "No card needed to start.",
+    "trialEndsNoCard": "Your trial ends {{date}}. To keep going, add a card in the billing portal; without one it simply stops and nothing is charged.",
+    "endsOn": "Your plan ends {{date}} and won't renew.",
+    "annualCta": "Pay yearly — €690/year (2 months free)",
+    "foundersTitle": "Founding offer: €149 for January, February and March 2027, paid upfront",
+    "foundersNote": "First {{spots}} restaurants only, until 31 December. It ends by itself on 31 March 2027: you continue only if you choose a plan.",
+    "foundersCta": "Get the founding offer"
   },
   "sharePage": {
     "fromFriend": "A friend's SavoryMind vibe. Want to discover yours?"
