@@ -37,7 +37,7 @@ silently no-ops in production.
 | --- | --- | --- |
 | `STRIPE_RESTAURANT_PRICE_ID` | Restaurant €69/month subscription | **Shipped.** Set this (a recurring €69/month Price id from the Stripe dashboard) to turn on the `/restaurant/billing` checkout. Leave unset and the page shows "billing not available yet". |
 | `STRIPE_RESTAURANT_ANNUAL_PRICE_ID` | Restaurant €690/year plan | Optional. A recurring €690/year Price id. Unset = the annual plan isn't offered. No trial on annual. |
-| `STRIPE_RESTAURANT_FOUNDERS_PRICE_ID` | Founding offer, €149 for January–March 2027 | Optional. A **one-time** €149 Price id. Unset = the founding offer isn't offered. On sale until 31 Dec 2026 (Rome time), first 10 restaurants; ends by itself on 31 March 2027. Needs `STRIPE_RESTAURANT_PRICE_ID` too. |
+| `STRIPE_RESTAURANT_FOUNDERS_PRICE_ID` | Founding offer, €149 for January–March 2027 | Do not provision for launch. The offer stays unavailable even if a Price is configured until durable, atomic spot reservations cover Checkout creation, expiration and payment. |
 | `STRIPE_RESTAURANT_TRIAL_DAYS` | Restaurant monthly-plan trial length | Optional. Defaults to `30` (the published "30-day free trial · no card required"): no card is asked at checkout and the subscription is cancelled at trial end if no card was added. Set `0` to switch the trial off. |
 
 ---
@@ -182,7 +182,7 @@ The restaurant billing flow is **shipped** (`/restaurant/billing`,
 1. In the Stripe dashboard, create a recurring **€69/month** Price for the
    restaurant product. Copy its `price_…` id. Optionally also create a
    recurring **€690/year** Price and a **one-time €149** founding Price
-   (`STRIPE_RESTAURANT_ANNUAL_PRICE_ID` / `STRIPE_RESTAURANT_FOUNDERS_PRICE_ID`).
+   (`STRIPE_RESTAURANT_ANNUAL_PRICE_ID`). Leave founders disabled.
 2. Set the `STRIPE_RESTAURANT_PRICE_ID` GitHub secret to that id (and
    re-run the backend deploy). The existing `STRIPE_SECRET_KEY` +
    `STRIPE_WEBHOOK_SECRET` are reused — one webhook serves both products.
