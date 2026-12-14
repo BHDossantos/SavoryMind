@@ -20,7 +20,7 @@ const STEPS = [
     n: "2",
     title: "SavoryMind trova le perdite e le quantifica in euro",
     body:
-      "L'analisi incrocia acquisti, vendite, porzioni e tempi dello staff e produce una stima trasparente: «stai perdendo tra €X e €Y al mese», con la scomposizione per causa — sprechi, porzioni eccessive, tempi morti. Ogni cifra è spiegata e verificabile: vedi sempre da dove viene un numero, mai una scatola nera.",
+      "L'analisi incrocia acquisti, vendite, porzioni e tempi dello staff e produce una stima trasparente: per esempio «stai perdendo tra €600 e €1.100 al mese», con la scomposizione per causa — sprechi, porzioni eccessive, tempi morti. Ogni cifra è spiegata e verificabile: vedi sempre da dove viene un numero, mai una scatola nera.",
     detail: "Stima in 15 minuti · fasce di confidenza oneste · riferimento di settore: sprechi 4–10% degli acquisti",
   },
   {
