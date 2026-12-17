@@ -1,6 +1,8 @@
 """Tests for the Mood-to-Meal endpoint — the consumer wedge."""
 from unittest.mock import patch
 
+import pytest
+
 from .conftest import register_user, auth_headers
 
 
@@ -44,6 +46,18 @@ def test_mood_to_meal_falls_back_to_stub_when_claude_unconfigured(client, db_ses
     body = res.json()
     assert body["source"] == "stub"
     assert "dish" in body["recommendation"]
+
+
+@pytest.mark.parametrize("dietary", ["vegan", "gluten_free", "non_alcoholic", "alcohol_free"])
+def test_mood_to_meal_does_not_return_incompatible_demo(client, db_session, dietary):
+    with patch("app.services.mood_to_meal_service.recommend", return_value=None):
+        res = client.post("/api/discover/mood-to-meal", json={
+            "mood": "cozy", "experience": "fast", "budget": "medium",
+            "at_home": True, "dietary": [dietary],
+        })
+    assert res.status_code == 503
+    assert "temporarily unavailable" in res.json()["detail"]
+    assert "recommendation" not in res.json()
 
 
 def test_logged_in_user_profile_augments_recommendation(client, db_session):
