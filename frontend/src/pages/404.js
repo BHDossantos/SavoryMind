@@ -1,9 +1,12 @@
+import Head from "next/head";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 
+// Logged-out visitors (most 404 traffic: old links, typos, crawlers) go
+// back to the public home page, not to a sign-in form.
 function homePath(user) {
-  if (!user) return "/login";
+  if (!user) return "/";
   if (user.account_type === "consumer") return "/consumer/dashboard";
   if (user.account_type === "diner") return "/diner/dashboard";
   if (user.account_type === "staff") return "/staff-portal";
@@ -16,6 +19,10 @@ export default function NotFound() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6">
+      <Head>
+        <title>{`${t("notFoundPage.title")} | SavoryMind`}</title>
+        <meta name="robots" content="noindex" />
+      </Head>
       <div className="text-center max-w-sm">
         <div className="text-7xl mb-4">🍽️</div>
         <p className="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-2">{t("notFoundPage.code")}</p>

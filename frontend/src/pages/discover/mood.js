@@ -18,6 +18,7 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { api } from "../../services/api";
 import { stashWedgeTaste } from "../../utils/wedgeTaste";
+import { guestAllergenChips, allergenSafetyNote } from "../../utils/guestAllergens";
 import { track } from "../../lib/analytics";
 
 const MOODS = [
@@ -227,13 +228,14 @@ export default function MoodToMealPage() {
                     <div>
                       <p className="text-sm font-semibold text-stone-800 mb-2">{t("moodPage.q4b")}</p>
                       <div className="flex flex-wrap gap-2">
-                        {DIETARY.map((d) => (
-                          <button key={d.id} onClick={() => toggleDietary(d.id)}
+                        {[...DIETARY.map((d) => ({ id: d.id, label: t(d.labelKey) })), ...guestAllergenChips(i18n?.language)].map((d) => (
+                          <button key={d.id} type="button" onClick={() => toggleDietary(d.id)} aria-pressed={dietary.includes(d.id)}
                             className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${dietary.includes(d.id) ? "bg-consumer-600 text-white border-consumer-600" : "border-stone-200 text-stone-600 hover:border-consumer-300"}`}>
-                            {t(d.labelKey)}
+                            {d.label}
                           </button>
                         ))}
                       </div>
+                      <p className="mt-2 text-xs text-stone-500">{allergenSafetyNote(i18n?.language)}</p>
                     </div>
                     <button onClick={() => setStep(4)}
                       className="w-full mt-2 text-sm font-semibold text-consumer-700 hover:text-consumer-900">
