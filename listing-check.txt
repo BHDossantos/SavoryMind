@@ -1,0 +1,22 @@
+ios en-US title                                30 / 30
+ios en-US subtitle                             29 / 30
+ios en-US promoText                           146 / 170
+ios en-US description                        2133 / 4000
+ios en-US releaseNotes                        173 / 4000
+ios en-US keywords (joined)                    98 / 100
+ios it title                                   25 / 30
+ios it subtitle                                30 / 30
+ios it promoText                              135 / 170
+ios it description                           2226 / 4000
+ios it releaseNotes                           184 / 4000
+ios it keywords (joined)                       99 / 100
+play en-US title                               30 / 30
+play en-US short_description                   77 / 80
+play en-US full_description                  2134 / 4000
+play en-US changelog                          171 / 500
+play it-IT title                               25 / 30
+play it-IT short_description                   79 / 80
+play it-IT full_description                  2227 / 4000
+play it-IT changelog                          184 / 500
+
+All listing fields are within limits.
