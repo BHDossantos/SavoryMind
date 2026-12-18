@@ -1,14 +1,11 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from .config import settings
+from .database_url import normalize_database_url
 
 
 def _make_engine(url: str):
-    # Railway/Render ship postgres:// — SQLAlchemy 2.x needs postgresql+psycopg2://
-    if url.startswith("postgres://"):
-        url = url.replace("postgres://", "postgresql+psycopg2://", 1)
-    elif url.startswith("postgresql://") and "+psycopg2" not in url:
-        url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
+    url = normalize_database_url(url)
 
     kwargs = {}
     if url.startswith("sqlite"):
