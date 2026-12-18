@@ -1,0 +1,7 @@
+# order|file name|deep link path (empty = the screen the app opens on)
+01|dashboard|
+02|bookings|bookings
+03|menu-margins|menu
+04|reviews|sentiment
+05|staff|staff
+06|forecast|predictions

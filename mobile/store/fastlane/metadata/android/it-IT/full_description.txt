@@ -1,0 +1,33 @@
+SavoryMind è l'app di gestione per ristoranti indipendenti. Le prenotazioni di stasera, i piatti che fanno davvero guadagnare, cosa dicono i clienti e chi è in turno: tutto in un posto, sul telefono che hai già in tasca durante il servizio.
+
+PRENOTAZIONI
+• Prenotazioni e coperti di oggi a colpo d'occhio, aggiungi in pochi secondi chi chiama o passa senza prenotare.
+• Condividi il tuo link di prenotazione su WhatsApp o Instagram. I clienti prenotano senza creare un account.
+• Ricevi un SMS a ogni nuova prenotazione e pubblica il menù del giorno: alle 11 parte per SMS ai clienti abituali che hanno dato il consenso.
+
+MENÙ E MARGINI
+• Ogni piatto con prezzo, food cost, margine e ordini degli ultimi 30 giorni.
+• I piatti con margine basso saltano all'occhio, così sai quale prezzo o porzione guardare per primo.
+• Previsioni per il prossimo servizio: quali piatti usciranno di più e quanto porteranno, più o meno.
+
+RECENSIONI
+• Inserisci le recensioni e vedi subito positive, neutre e negative.
+• SavoryMind raggruppa i temi più citati, come attese, rumore, la pasta o il personale, così vedi un problema prima che ti costi una stella.
+
+PERSONALE E CUCINA
+• Squadra con ruoli e turni, timbratura di entrata e uscita dal telefono.
+• Avvisi quando qualcuno sta facendo troppe ore e un suggerimento quando una serata piena richiede una persona in più.
+• Inventario, registro degli sprechi, tempi di cucina, comande al tavolo e schermo per la cucina.
+
+UN PIANO PER OGNI GIORNO
+La dashboard si apre con prenotazioni e coperti di oggi, un punteggio di salute per conti, operatività, clienti, personale e marketing, e poche cose da fare oggi, ognuna collegata alla schermata giusta.
+
+PER CHI AMA IL CIBO
+SavoryMind ha anche un lato per clienti e cuochi di casa: fotografa un menù per un consiglio su cosa ordinare, abbinamenti di vino e bevande, ricette con quello che hai in dispensa, ristoranti da scoprire e prenotare.
+
+Disponibile in italiano, inglese, spagnolo, portoghese e francese. Serve un account SavoryMind. Accedi con email, Google o Apple.
+
+Domande o idee? Scrivi a hello@savorymind.net. Ogni messaggio lo legge una persona.
+
+Privacy: https://savorymind.net/legal/privacy
+Termini: https://savorymind.net/legal/terms
