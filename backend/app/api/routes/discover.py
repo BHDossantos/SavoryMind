@@ -1,3 +1,4 @@
+import logging
 from datetime import date
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Header, Request, UploadFile, File, Form
@@ -10,6 +11,7 @@ from ...models.user import User
 from ...services import discover_service, booking_service, mood_to_meal_service, menu_snap_service, restaurant_matcher
 
 router = APIRouter(prefix="/discover", tags=["discover"])
+logger = logging.getLogger(__name__)
 
 
 def _maybe_user(
@@ -248,13 +250,25 @@ def mood_to_meal(
     # that serve this dish's cuisine — same-city first, then nationally.
     # Empty list when no signed-up restaurants fit; consumer UI hides
     # the section gracefully.
+    # Matching is a bonus on top of the recommendation: if it fails (for
+    # example the database is unreachable or its schema is behind), log it
+    # and still answer with the recommendation and an empty list instead
+    # of turning the whole response into a 500.
     restaurants: list[dict] = []
     if not body.at_home:
-        restaurants = restaurant_matcher.find_matches(
-            db,
-            cuisine=result.get("cuisine"),
-            city=body.location,
-        )
+        try:
+            restaurants = restaurant_matcher.find_matches(
+                db,
+                cuisine=result.get("cuisine"),
+                city=body.location,
+            )
+        except Exception:
+            logger.exception("mood-to-meal: restaurant matching failed; returning no restaurants")
+            try:
+                db.rollback()
+            except Exception:
+                pass
+            restaurants = []
     return {
         "ok":              True,
         "source":          source,

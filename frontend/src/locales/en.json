@@ -2271,7 +2271,8 @@
     "footer": "AI food intelligence",
     "bookTitle": "Book a table that serves it",
     "bookSubtitle": "Real restaurants near you that match the dish.",
-    "bookCta": "Reserve"
+    "bookCta": "Reserve",
+    "sampleNotice": "This is a sample pick. Personalised picks are switched off right now."
   },
   "menuSnapPage": {
     "title": "Snap a menu",

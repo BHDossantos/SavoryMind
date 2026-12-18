@@ -44,7 +44,7 @@ def upgrade() -> None:
             "menu_sms_opt_in",
             sa.Boolean(),
             nullable=False,
-            server_default=sa.text("0"),
+            server_default=sa.false(),
         ),
     )
 
