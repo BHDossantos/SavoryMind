@@ -228,7 +228,7 @@ def mood_to_meal(
     )
 
     if result is None:
-        # Dev fallback when ANTHROPIC_API_KEY isn't set, so the UI is
+        # Fallback when no AI provider key is set (or the call fails), so the UI is
         # still demoable. Honest about the source so we never claim AI
         # output when we don't have it.
         result = {

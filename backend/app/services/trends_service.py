@@ -4,7 +4,7 @@ The metric aggregation (rising/hidden/at-risk dishes, retention rates,
 booking funnel) is unchanged from before — that's real data and the
 frontend renders it directly. What used to be hard-coded ("Plant-forward
 dishes are +34%", "Birthday emails open at 80%") is now Claude-generated
-when ANTHROPIC_API_KEY is set, so the trend insights and marketing tips
+when an AI key is set (Anthropic, OpenAI or Gemini — see ai_client), so the trend insights and marketing tips
 actually reference *this* restaurant's menu and metrics.
 
 Falls back to the original hard-coded text when the key is unset or

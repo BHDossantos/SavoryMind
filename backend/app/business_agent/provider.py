@@ -1,6 +1,7 @@
 """Wiring for the business agent.
 
-It stays off until the server has both an AI key and
+It stays off until the server has both an AI key (Anthropic, OpenAI or
+Gemini, picked the same way as every other AI feature) and
 BUSINESS_AGENT_ENABLED=true, and only admins can run it. The agent only
 proposes: nothing here sends, posts, pays or writes.
 """
@@ -10,9 +11,12 @@ import json
 import os
 from typing import Any, Callable, Dict, Mapping, Optional
 
+from ..services import ai_client
 from .core import ModelProvider
 
 DEFAULT_MODEL = "claude-sonnet-5-5"
+
+_KEY_HINT = "ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY"
 
 
 def agent_off_reason(env: Optional[Mapping[str, str]] = None) -> Optional[str]:
@@ -20,8 +24,11 @@ def agent_off_reason(env: Optional[Mapping[str, str]] = None) -> Optional[str]:
     env = os.environ if env is None else env
     if env.get("BUSINESS_AGENT_ENABLED") != "true":
         return "Set BUSINESS_AGENT_ENABLED=true on the server to turn the business agent on."
-    if not env.get("ANTHROPIC_API_KEY"):
-        return "Add ANTHROPIC_API_KEY on the server to turn the business agent on."
+    if ai_client.active_provider(env) is None:
+        if (env.get("AI_PROVIDER") or "").strip():
+            return (f"AI_PROVIDER is set to {env.get('AI_PROVIDER')!r} but that provider has no key; "
+                    f"add its key ({_KEY_HINT}) on the server to turn the business agent on.")
+        return f"Add an AI key ({_KEY_HINT}) on the server to turn the business agent on."
     return None
 
 
@@ -50,6 +57,32 @@ def anthropic_provider(client: Any, model: Optional[str] = None) -> ModelProvide
     return complete
 
 
+def json_provider(provider: str, env: Optional[Mapping[str, str]] = None,
+                  model: Optional[str] = None) -> ModelProvider:
+    """A ModelProvider on OpenAI or Gemini structured JSON output.
+
+    Same contract as anthropic_provider: returns the JSON text for the
+    schema in the request, or raises so run_business_task reports a
+    failed call (without the key: ai_client never puts it in errors).
+    """
+
+    def complete(req: Dict[str, Any]) -> str:
+        result = ai_client.call_json(
+            req["system"],
+            req["input"],
+            req["json_schema"]["schema"],
+            provider=provider,
+            model=model,
+            max_tokens=req["max_output_tokens"],
+            env=env,
+        )
+        if result is None:
+            raise RuntimeError("model returned no result")
+        return json.dumps(result)
+
+    return complete
+
+
 def provider_from_env(
     env: Optional[Mapping[str, str]] = None,
     client_factory: Optional[Callable[[str], Any]] = None,
@@ -58,6 +91,11 @@ def provider_from_env(
     env = os.environ if env is None else env
     if agent_off_reason(env):
         return None
+    provider = ai_client.active_provider(env)
+    if provider != ai_client.ANTHROPIC:
+        # BUSINESS_AGENT_MODEL defaults to a Claude id, so it only applies on
+        # Anthropic; elsewhere OPENAI_MODEL / GEMINI_MODEL / AI_MODEL pick it.
+        return json_provider(provider, env)
     if client_factory is None:
         from anthropic import Anthropic
 
