@@ -19,6 +19,7 @@ if str(BACKEND_ROOT) not in sys.path:
 
 from app.core.config import settings  # noqa: E402
 from app.core.database import Base  # noqa: E402
+from app.core.database_url import normalize_database_url  # noqa: E402
 
 # Import every model module so all tables register on Base.metadata before
 # autogenerate inspects it. Mirrors the imports in main.py.
@@ -33,7 +34,9 @@ from app.models.notification import Notification  # noqa: E402, F401
 config = context.config
 
 # Override the placeholder URL in alembic.ini with the real one.
-config.set_main_option("sqlalchemy.url", settings.database_url)
+database_url = normalize_database_url(settings.database_url)
+# Alembic config interpolates percent symbols; keep URL-encoded credentials intact.
+config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
@@ -44,7 +47,7 @@ target_metadata = Base.metadata
 def run_migrations_offline() -> None:
     """Emit SQL statements to stdout instead of executing them."""
     context.configure(
-        url=settings.database_url,
+        url=database_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
