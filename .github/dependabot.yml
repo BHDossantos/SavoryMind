@@ -19,6 +19,17 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: jest-environment-jsdom
         update-types: ["version-update:semver-major"]
+      # Major versions here change APIs the app uses (Next 16 routing/build,
+      # recharts 3 components, i18next/react-i18next init and hooks).
+      # Upgrade them on purpose, with a Render build check.
+      - dependency-name: next
+        update-types: ["version-update:semver-major"]
+      - dependency-name: recharts
+        update-types: ["version-update:semver-major"]
+      - dependency-name: i18next
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-i18next
+        update-types: ["version-update:semver-major"]
     groups:
       npm-frontend-minor-patch:
         update-types: ["minor", "patch"]
@@ -34,29 +45,40 @@ updates:
       # as one deliberate change instead.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      # React Native and its native libraries are also pinned by the Expo
-      # SDK, and a 0.x "minor" (react-native 0.83 -> 0.88) is a breaking
-      # SDK move. The 1 Dec grouped bump did exactly that and broke npm ci,
-      # Jest and the native builds. Move these with the SDK, on purpose.
+      # React Native, Expo and the native libraries Expo SDK 55 pins only move
+      # with an SDK upgrade. On 0.x packages a "minor" bump is breaking: the
+      # 1 Dec grouped bump took react-native 0.83 -> 0.88 and worklets
+      # 0.7 -> 0.14, which broke npm ci, Jest and the iOS/Android compiles.
+      # Patch releases inside the same SDK still come through.
+      - dependency-name: expo
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "expo-*"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "@expo/*"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: jest-expo
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: babel-preset-expo
+        update-types: ["version-update:semver-minor"]
       - dependency-name: react-native
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-reanimated
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-worklets
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-gesture-handler
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-screens
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-safe-area-context
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: react-native-svg
         update-types: ["version-update:semver-minor"]
       - dependency-name: react
         update-types: ["version-update:semver-minor"]
       - dependency-name: react-dom
         update-types: ["version-update:semver-minor"]
       - dependency-name: react-test-renderer
-        update-types: ["version-update:semver-minor"]
-      - dependency-name: react-native-reanimated
-        update-types: ["version-update:semver-minor"]
-      - dependency-name: react-native-worklets
-        update-types: ["version-update:semver-minor"]
-      - dependency-name: react-native-screens
-        update-types: ["version-update:semver-minor"]
-      - dependency-name: react-native-safe-area-context
-        update-types: ["version-update:semver-minor"]
-      - dependency-name: react-native-gesture-handler
-        update-types: ["version-update:semver-minor"]
-      - dependency-name: react-native-svg
         update-types: ["version-update:semver-minor"]
     groups:
       npm-mobile-minor-patch:
