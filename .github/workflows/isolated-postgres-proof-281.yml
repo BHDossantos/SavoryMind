@@ -2,6 +2,9 @@ name: Disposable PostgreSQL proof for #281
 on:
   push:
     branches: [jen/isolated-postgres-proof-281-20261218]
+  pull_request:
+    branches: [fix/mood-to-meal-stub-and-going-out-2026-12-18]
+    paths: ['.github/workflows/isolated-postgres-proof-281.yml']
 permissions:
   contents: read
 jobs:
