@@ -6,8 +6,8 @@ message / email campaign / menu promotion / offer copy. This is extremely
 valuable."*
 
 Claude generates four channel-specific bodies in the operator's language.
-Sensible fallback shapes keep the UI honest when ANTHROPIC_API_KEY isn't
-set — the call returns a template-shaped result so the operator still gets
+Sensible fallback shapes keep the UI honest when no AI key (Anthropic,
+OpenAI or Gemini) is set — the call returns a template-shaped result so the operator still gets
 *something* useful instead of an error.
 """
 from __future__ import annotations

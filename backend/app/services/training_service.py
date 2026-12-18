@@ -1,6 +1,7 @@
 """Per-staff training recommendations from waste/time/rating data.
 
-When ANTHROPIC_API_KEY is set, the staff profiles get sent to Claude for
+When an AI key is set (Anthropic, OpenAI or Gemini — see ai_client), the
+staff profiles get sent to the model for
 contextual coaching plans citing the actual numbers ("Marco wasted £147
 across 8 incidents — pattern: over-portioning the lamb dish"). Falls
 back to the threshold-based templates when Claude is unavailable.

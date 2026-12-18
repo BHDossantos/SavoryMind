@@ -44,6 +44,13 @@ def pytest_configure(config):
     os.environ["SECRET_KEY"] = secrets.token_urlsafe(32)
     os.environ["SOCIAL_LOGIN_SECRET"] = secrets.token_urlsafe(32)
     os.environ["TOKEN_ENCRYPTION_KEY"] = Fernet.generate_key().decode()
+    # No real AI provider credentials or provider choice from the developer's
+    # shell: tests set the keys they need with monkeypatch and mock the SDKs.
+    for var in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "openAIapikey", "GEMINI_API_KEY",
+                "GOOGLE_API_KEY", "AI_PROVIDER", "AI_MODEL", "AI_BATCH_MODEL",
+                "ANTHROPIC_MODEL", "OPENAI_MODEL", "GEMINI_MODEL",
+                "ANTHROPIC_BATCH_MODEL", "OPENAI_BATCH_MODEL", "GEMINI_BATCH_MODEL"):
+        os.environ.pop(var, None)
 
 
     # Stash the path so the per-test fixture can wipe it cleanly.
