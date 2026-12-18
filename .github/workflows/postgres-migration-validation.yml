@@ -1,0 +1,99 @@
+name: PostgreSQL migration validation
+on:
+  pull_request:
+    paths:
+      - 'backend/alembic/**'
+      - 'backend/app/core/database*.py'
+      - 'backend/requirements.txt'
+      - '.github/workflows/postgres-migration-validation.yml'
+permissions:
+  contents: read
+jobs:
+  render-style-urls:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: synthetic
+          POSTGRES_PASSWORD: local_ci%only
+          POSTGRES_DB: savorymind_ci_disposable
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U synthetic -d savorymind_ci_disposable"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SECRET_KEY: synthetic-ci-not-a-secret-key-long-length
+      SOCIAL_LOGIN_SECRET: synthetic-ci-not-a-social-key-long-length
+      APP_ENV: test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+        env:
+          TESTED_SHA: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - working-directory: backend
+        run: python -m pip install -r requirements.txt
+      - name: Generate ephemeral test-only Fernet key
+        run: python -c 'from cryptography.fernet import Fernet; print("TOKEN_ENCRYPTION_KEY=" + Fernet.generate_key().decode())' >> "$GITHUB_ENV"
+      - name: Verify real PostgreSQL 16 migrations with bare provider URLs
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          endpoint='synthetic:local_ci%25only@127.0.0.1:5432'
+          DB_ADMIN_URL="postgresql+psycopg2://$endpoint/savorymind_ci_disposable" python - <<'PY'
+          import os
+          from sqlalchemy import create_engine, text
+          with create_engine(os.environ["DB_ADMIN_URL"], isolation_level="AUTOCOMMIT").connect() as con:
+              assert con.execute(text("show server_version_num")).scalar().startswith("16")
+              con.execute(text("CREATE DATABASE savorymind_ci_postgresql"))
+          PY
+          for pair in postgres:savorymind_ci_disposable postgresql:savorymind_ci_postgresql; do
+            export DATABASE_URL="${pair%:*}://$endpoint/${pair#*:}"
+            python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          from sqlalchemy import create_engine, text
+          from app.core.database_url import normalize_database_url
+          raw = os.environ["DATABASE_URL"]
+          parsed = urlparse(raw)
+          assert parsed.scheme in {"postgres", "postgresql"} and parsed.hostname == "127.0.0.1"
+          assert parsed.path in {"/savorymind_ci_disposable", "/savorymind_ci_postgresql"}
+          with create_engine(normalize_database_url(raw)).connect() as con:
+              assert con.execute(text("select to_regclass('public.users')")).scalar() is None
+          PY
+            alembic upgrade head
+            alembic upgrade head
+            python - <<'PY'
+          from urllib.parse import urlparse
+          from alembic.config import Config
+          from alembic.script import ScriptDirectory
+          from sqlalchemy import text
+          from app.core.config import settings
+          from app.core.database import engine
+          expected = set(ScriptDirectory.from_config(Config("alembic.ini")).get_heads())
+          assert expected
+          assert engine.url.drivername == "postgresql+psycopg2"
+          with engine.connect() as con:
+              assert set(con.execute(text("select version_num from alembic_version")).scalars()) == expected
+              assert con.execute(text("select to_regclass('public.users') is not null")).scalar()
+              row = con.execute(text("""
+                  select data_type, is_nullable, column_default
+                  from information_schema.columns
+                  where table_schema='public' and table_name='crm_customers'
+                    and column_name='menu_sms_opt_in'
+              """)).one()
+              assert tuple(row) == ("boolean", "NO", "false"), row
+          print(f"{urlparse(settings.database_url).scheme} bare URL: real PostgreSQL 16 migration chain and repeat passed; application ORM opened the migrated schema.")
+          PY
+          done
