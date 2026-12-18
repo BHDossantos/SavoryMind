@@ -1,0 +1,82 @@
+name: Disposable PostgreSQL proof for #281
+on:
+  push:
+    branches: [jen/isolated-postgres-proof-281-20261218]
+  pull_request:
+    branches: [fix/mood-to-meal-stub-and-going-out-2026-12-18]
+    paths: ['.github/workflows/isolated-postgres-proof-281.yml']
+permissions:
+  contents: read
+jobs:
+  fresh-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: synthetic
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: savorymind_ci_disposable
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U synthetic -d savorymind_ci_disposable"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg2://synthetic:local_ci_only@127.0.0.1:5432/savorymind_ci_disposable
+      SECRET_KEY: synthetic-ci-not-a-secret-key-long-length
+      SOCIAL_LOGIN_SECRET: synthetic-ci-not-a-social-key-long-length
+      APP_ENV: test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 3c10eebfc61a449b3308795691c5a992f259cf36
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "3c10eebfc61a449b3308795691c5a992f259cf36"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install exact-head backend dependencies
+        working-directory: backend
+        run: python -m pip install -r requirements.txt
+      - name: Generate ephemeral test-only Fernet key
+        run: python -c 'from cryptography.fernet import Fernet; print("TOKEN_ENCRYPTION_KEY=" + Fernet.generate_key().decode())' >> "$GITHUB_ENV"
+      - name: Run actual migrations on loopback-only disposable Postgres
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          from sqlalchemy import create_engine, text
+          url = os.environ["DATABASE_URL"]
+          parsed = urlparse(url)
+          assert parsed.hostname == "127.0.0.1" and parsed.path == "/savorymind_ci_disposable"
+          with create_engine(url).connect() as con:
+              assert con.execute(text("select to_regclass('public.users')")).scalar() is None
+              assert con.execute(text("show server_version_num")).scalar().startswith("16")
+          PY
+          alembic upgrade head
+          alembic upgrade head
+          python - <<'PY'
+          import os
+          from alembic.config import Config
+          from alembic.script import ScriptDirectory
+          from sqlalchemy import create_engine, text
+          expected = set(ScriptDirectory.from_config(Config("alembic.ini")).get_heads())
+          assert expected
+          with create_engine(os.environ["DATABASE_URL"]).connect() as con:
+              assert set(con.execute(text("select version_num from alembic_version")).scalars()) == expected
+              assert con.execute(text("select to_regclass('public.users') is not null")).scalar()
+              row = con.execute(text("""
+                  select data_type, is_nullable, column_default
+                  from information_schema.columns
+                  where table_schema='public' and table_name='crm_customers'
+                    and column_name='menu_sms_opt_in'
+              """)).one()
+              assert tuple(row) == ("boolean", "NO", "false"), row
+          print("PostgreSQL 16 actual migration chain completed twice; all heads installed, users table present, CRM opt-in defaults false.")
+          PY
