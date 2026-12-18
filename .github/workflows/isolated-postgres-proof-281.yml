@@ -42,6 +42,8 @@ jobs:
       - name: Install exact-head backend dependencies
         working-directory: backend
         run: python -m pip install -r requirements.txt
+      - name: Generate ephemeral test-only Fernet key
+        run: python -c 'from cryptography.fernet import Fernet; print("TOKEN_ENCRYPTION_KEY=" + Fernet.generate_key().decode())' >> "$GITHUB_ENV"
       - name: Run actual migrations on loopback-only disposable Postgres
         working-directory: backend
         run: |
