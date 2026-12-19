@@ -42,36 +42,58 @@ jobs:
       - name: Probe endpoints (with retries to avoid false alarms)
         id: probe
         run: |
-          set +e
           fails=""
+          throttled=false
 
-          # Check one URL: pass if any of 3 tries returns 200 (generous
-          # timeout absorbs a free-tier cold start). Optionally require a
-          # substring in the body.
+          # Check one URL: pass if any of three tries returns 200. Only
+          # the public API root may report throttling as a degraded result;
+          # the separate API + DB health probe must still pass.
           check() {
-            local name="$1" url="$2" needle="${3:-}"
-            for i in 1 2 3; do
-              body="$(curl -sS -m 40 -w $'\n%{http_code}' "$url" 2>/dev/null)"
-              code="$(printf '%s' "$body" | tail -n1)"
-              if [ "$code" = "200" ]; then
-                if [ -z "$needle" ] || printf '%s' "$body" | grep -q "$needle"; then
-                  echo "✓ $name ($url) → 200"
-                  return 0
+            local name="$1" url="$2" mode="${3:-http}"
+            local attempt response code description="no HTTP response"
+            local only_throttled=true
+            for attempt in 1 2 3; do
+              if response="$(curl -sS -m 40 -w $'\n%{http_code}' "$url" 2>/dev/null)"; then
+                code="${response##*$'\n'}"
+                description="HTTP $code"
+                if [ "$code" = "200" ]; then
+                  if [ "$mode" != "health" ] || printf '%s' "${response%$'\n'*}" | jq -e 'type == "object" and .status == "ok" and .db == "ok"' >/dev/null 2>&1; then
+                    echo "✓ $name ($url) → HTTP 200"
+                    return 0
+                  fi
+                  description="HTTP 200 without healthy app and database JSON"
                 fi
+                if [ "$code" != "429" ]; then only_throttled=false; fi
+              else
+                description="no HTTP response (transport or timeout)"
+                only_throttled=false
               fi
-              sleep 15
+              if [ "$attempt" -lt 3 ]; then sleep 15; fi
             done
-            echo "✗ $name ($url) → last code: ${code:-none}"
+            echo "✗ $name ($url) → $description"
+            if [ "$mode" = "api-root" ] && [ "$only_throttled" = "true" ]; then
+              return 2
+            fi
             return 1
           }
 
-          check "Web"        "$WEB_URL"                      || fails="${fails}• Web (savorymind.net) is unreachable\n"
-          check "API"        "$API_URL"                      || fails="${fails}• API (api.savorymind.net) is unreachable\n"
-          check "API+DB health" "$API_HEALTH_URL" '"ok"'     || fails="${fails}• API /health failed (app or database)\n"
+          check "Web" "$WEB_URL" || fails="${fails}• Web (savorymind.net) did not pass its availability check\n"
+          api_result=0
+          check "API root" "$API_URL" api-root || api_result=$?
+          if [ "$api_result" = "2" ]; then
+            throttled=true
+          elif [ "$api_result" != "0" ]; then
+            fails="${fails}• API root (api.savorymind.net) did not pass its availability check; see probe log\n"
+          fi
+          check "API+DB health" "$API_HEALTH_URL" health || fails="${fails}• API /health failed (app or database)\n"
 
           if [ -n "$fails" ]; then
+            if [ "$throttled" = "true" ]; then fails="${fails}• API root was reachable but throttled (HTTP 429)\n"; fi
             echo "status=down" >> "$GITHUB_OUTPUT"
             { echo "detail<<EOF"; printf '%b' "$fails"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+          elif [ "$throttled" = "true" ]; then
+            echo "::warning::SavoryMind API root is reachable but throttled (HTTP 429); API and DB health passed."
+            echo "status=degraded" >> "$GITHUB_OUTPUT"
           else
             echo "status=up" >> "$GITHUB_OUTPUT"
           fi
