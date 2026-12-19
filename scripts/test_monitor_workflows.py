@@ -94,7 +94,13 @@ class MonitorTests(unittest.TestCase):
             if url == os.environ.get("BAD_URL"):
                 print("connection failed\\n000")
                 sys.exit(7)
-            print('{"status":"ok","db":"ok"}\\n200')
+            if url == os.environ["API_URL"]:
+                print("root response\\n" + os.environ.get("TEST_ROOT_CODE", "200"))
+                sys.exit(0)
+            if url == os.environ["API_HEALTH_URL"]:
+                print(os.environ.get("TEST_HEALTH_BODY", '{"status":"ok","db":"ok"}') + "\\n200")
+                sys.exit(0)
+            print("web response\\n200")
         ''')
         self.stub("sleep", "pass")
 
@@ -173,8 +179,32 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         output = Path(self.env["GITHUB_OUTPUT"]).read_text()
         self.assertIn("status=down", output)
-        self.assertIn("API (api.savorymind.net) is unreachable", output)
+        self.assertIn("API root (api.savorymind.net) did not pass its availability check", output)
         self.assertFalse(self.log.exists())
+
+    def test_root_429_is_degraded_with_healthy_app_and_db(self):
+        result = self.run_step("Probe endpoints (with retries to avoid false alarms)", TEST_ROOT_CODE="429")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("reachable but throttled", result.stdout)
+        self.assertEqual(Path(self.env["GITHUB_OUTPUT"]).read_text(), "status=degraded\n")
+        self.assertFalse(self.log.exists())
+
+    def test_root_503_still_signals_down(self):
+        result = self.run_step("Probe endpoints (with retries to avoid false alarms)", TEST_ROOT_CODE="503")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("HTTP 503", result.stdout)
+        self.assertIn("status=down", Path(self.env["GITHUB_OUTPUT"]).read_text())
+
+    def test_unhealthy_database_or_invalid_body_still_fails_with_root_429(self):
+        for body in ('{"status":"ok","db":"unavailable"}', '{"status":"ok"}', 'not JSON: "ok"'):
+            with self.subTest(body=body):
+                output = Path(self.env["GITHUB_OUTPUT"])
+                output.unlink(missing_ok=True)
+                result = self.run_step("Probe endpoints (with retries to avoid false alarms)", TEST_ROOT_CODE="429", TEST_HEALTH_BODY=body)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("status=down", output.read_text())
+                self.assertIn("API /health failed", output.read_text())
+                self.assertIn("reachable but throttled", output.read_text())
 
     def test_deploy_hook_respects_native_skip_phrases(self):
         phrases = ["[skip render]", "[render skip]", "[skip deploy]", "[deploy skip]", "[skip cd]", "[cd skip]"]
