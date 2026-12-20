@@ -125,7 +125,8 @@ jobs:
             echo "Downtime issue #$existing already open — not re-pinging."
           fi
           if [ -n "${SLACK_WEBHOOK_URL:-}" ]; then
-            payload="$(printf '{"text":"🔴 SavoryMind is DOWN (%s)\n%b"}' "$ts" "$DETAIL")"
+            message="$(printf '🔴 SavoryMind is DOWN (%s)\n%b' "$ts" "$DETAIL")"
+            payload="$(jq -cn --arg text "$message" '{text: $text}')"
             curl -fsS -X POST -H 'Content-Type: application/json' -d "$payload" "$SLACK_WEBHOOK_URL" >/dev/null || true
           fi
 
