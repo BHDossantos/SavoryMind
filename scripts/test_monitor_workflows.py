@@ -61,6 +61,7 @@ class MonitorTests(unittest.TestCase):
             "LABELS": "uptime-down",
             "LABEL_LOOKUP_FAIL": "",
             "GITHUB_OUTPUT": str(self.work / "outputs"),
+            "SLACK_PAYLOAD_LOG": str(self.work / "slack-payload.json"),
             "WEB_URL": "https://web.invalid/",
             "API_URL": "https://api.invalid/",
             "API_HEALTH_URL": "https://api.invalid/health",
@@ -89,7 +90,11 @@ class MonitorTests(unittest.TestCase):
         self.stub("curl", '''
             import os, sys
             if any(arg in ("-X", "--request") for arg in sys.argv):
-                sys.exit("Unexpected external write")
+                if sys.argv[-1] != "https://slack.invalid/fixture" or "-d" not in sys.argv:
+                    sys.exit("Unexpected external write")
+                with open(os.environ["SLACK_PAYLOAD_LOG"], "w", encoding="utf-8") as f:
+                    f.write(sys.argv[sys.argv.index("-d") + 1])
+                sys.exit(0)
             url = sys.argv[-1]
             if url == os.environ.get("BAD_URL"):
                 print("connection failed\\n000")
@@ -132,6 +137,18 @@ class MonitorTests(unittest.TestCase):
         result = self.run_step("Open / update alert issue")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls(), [["label", "list"], ["issue", "list"], ["issue", "create"]])
+
+    def test_outage_slack_message_preserves_newlines_and_quotes_in_valid_json(self):
+        result = self.run_step(
+            "Open / update alert issue",
+            SLACK_WEBHOOK_URL="https://slack.invalid/fixture",
+            DETAIL='API said "down"\\nDatabase check failed\\n',
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload = json.loads((self.work / "slack-payload.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(payload), {"text"})
+        self.assertIn('SavoryMind is DOWN', payload["text"])
+        self.assertTrue(payload["text"].endswith('\nAPI said "down"\nDatabase check failed'))
 
     def test_missing_label_is_created_before_issue(self):
         result = self.run_step("Open / update alert issue", LABELS="uptime-down-other")
