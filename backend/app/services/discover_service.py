@@ -8,7 +8,10 @@ restaurant rows, live rating aggregates from DinerReview, the public menu
 profile (pure-Python Haversine; no PostGIS dependency).
 """
 import math
-from datetime import date as date_type
+import re
+from datetime import date as date_type, datetime, time, timedelta
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from fastapi import HTTPException
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from ..models.user import User
@@ -181,13 +184,51 @@ def get_public_reviews(db: Session, restaurant_user_id: int, limit: int = 20) ->
     }
 
 
+def _venue_now(restaurant: User) -> datetime:
+    """Use the venue's IANA timezone; legacy/invalid zones fall back to UTC."""
+    try:
+        zone = ZoneInfo(restaurant.timezone or "UTC")
+    except (ValueError, ZoneInfoNotFoundError):
+        zone = ZoneInfo("UTC")
+    return datetime.now(zone)
+
+
+def _parse_booking_time(value: str) -> time | None:
+    if not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", value):
+        return None
+    return time.fromisoformat(value)
+
+
+def _date_bookable(restaurant: User, booking_date: date_type, now: datetime) -> bool:
+    return now.date() <= booking_date <= now.date() + timedelta(days=restaurant.booking_window_days or 60)
+
+
+def _slot_bookable(booking_date: date_type, booking_time: str, now: datetime) -> bool:
+    parsed = _parse_booking_time(booking_time)
+    return parsed is not None and datetime.combine(booking_date, parsed, tzinfo=now.tzinfo) > now
+
+
+def validate_booking_request(restaurant: User, booking_date: date_type, booking_time: str) -> None:
+    """Keep stale or invalid requests out of the booking queue and alerts."""
+    now = _venue_now(restaurant)
+    if _parse_booking_time(booking_time) is None:
+        raise HTTPException(status_code=400, detail="Invalid booking_time; use HH:MM.")
+    if not _date_bookable(restaurant, booking_date, now):
+        raise HTTPException(status_code=400, detail="Booking date is outside the restaurant's booking window.")
+    if not _slot_bookable(booking_date, booking_time, now):
+        raise HTTPException(status_code=400, detail="Booking time has already passed.")
+
+
 def get_availability(db: Session, restaurant_user_id: int, check_date: date_type) -> dict:
     """Return available time slots for a restaurant on a given date."""
     restaurant = db.query(User).filter(User.id == restaurant_user_id).first()
     if not restaurant:
         return {"date": str(check_date), "slots": []}
 
-    all_slots = _slots_for(restaurant)
+    now = _venue_now(restaurant)
+    if not _date_bookable(restaurant, check_date, now):
+        return {"restaurant_id": restaurant_user_id, "date": str(check_date), "slots": []}
+    all_slots = [slot for slot in _slots_for(restaurant) if _slot_bookable(check_date, slot, now)]
     capacity = restaurant.seating_capacity or 40
 
     # Count confirmed/pending bookings per slot for that date

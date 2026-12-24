@@ -99,7 +99,7 @@ def get_public_restaurant(slug: str, db: Session = Depends(get_db)):
     if not restaurant:
         raise HTTPException(status_code=404, detail="Restaurant not found")
 
-    today = date_type.today()
+    today = discover_service._venue_now(restaurant).date()
     upcoming = []
     for offset in range(14):
         d = today + timedelta(days=offset)
@@ -153,6 +153,9 @@ def book_as_guest(slug: str, body: GuestBookingRequest, request: Request, db: Se
         booking_date = date_type.fromisoformat(body.booking_date)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid booking_date")
+
+    # Reject invalid/stale requests before writing anything or notifying the venue.
+    discover_service.validate_booking_request(restaurant, booking_date, body.booking_time)
 
     # Same instant-confirm logic as the authenticated path
     availability = discover_service.get_availability(db, restaurant.id, booking_date)
