@@ -53,8 +53,8 @@ def test_get_public_restaurant_returns_info_and_availability(client, db_session)
     # 14 days of availability — first day is today
     assert len(data["upcoming"]) == 14
     assert data["upcoming"][0]["date"] == str(date.today())
-    # Default slot list is non-empty
-    assert len(data["upcoming"][0]["slots"]) > 0
+    # Today's expired slots are filtered; tomorrow still offers future slots.
+    assert len(data["upcoming"][1]["slots"]) > 0
 
 
 def test_get_public_restaurant_404_unknown_slug(client, db_session):

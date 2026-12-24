@@ -1,5 +1,6 @@
 from datetime import date
 from html import escape
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from ..core.config import settings
 from ..models.restaurant_ext import Booking
@@ -77,7 +78,14 @@ def request_booking(
     reservation is mirrored into the restaurant's Booking queue and the
     restaurant is notified.
     """
-    restaurant = db.query(User).filter(User.id == restaurant_user_id).first()
+    restaurant = db.query(User).filter(
+        User.id == restaurant_user_id,
+        User.account_type == "restaurant",
+        User.onboarding_completed == True,  # noqa: E712
+    ).first()
+    if not restaurant:
+        raise HTTPException(status_code=404, detail="Restaurant not found.")
+    discover_service.validate_booking_request(restaurant, booking_date, booking_time)
     diner = db.query(User).filter(User.id == diner_user_id).first()
     diner_name = diner.display_name if diner else "Online Guest"
     rest_name = restaurant.display_name if restaurant else "Restaurant"

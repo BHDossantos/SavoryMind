@@ -100,7 +100,7 @@ class BookingRequest(BaseModel):
     restaurant_id: int
     booking_date: date  # parsed from "YYYY-MM-DD"; malformed input → 422
     booking_time: str   # "19:00"
-    party_size: int = 2
+    party_size: int = Field(default=2, ge=1, le=20)
     special_requests: str = ""
 
 
