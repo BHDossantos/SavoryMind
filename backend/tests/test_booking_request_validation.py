@@ -20,7 +20,6 @@ from .test_public_booking import _onboard_restaurant
 @pytest.mark.parametrize("authenticated", [False, True])
 def test_booking_request_validation(client, db_session, delta, slot, expected, authenticated):
     from app.models.restaurant_ext import Booking
-    from app.models.user import User
     from app.services import discover_service
     venue_id, slug, _ = _onboard_restaurant(client, db_session, phone="+393334445566")
     fixed_now = datetime(2027, 1, 5, 17, 0, tzinfo=ZoneInfo("Europe/Rome"))
@@ -35,6 +34,8 @@ def test_booking_request_validation(client, db_session, delta, slot, expected, a
         url = f"/api/public/restaurants/{slug}/book"
         payload.update(customer_name="Synthetic Guest", customer_phone="+393330000001")
         headers = {}
+    # Restaurant onboarding seeds demo bookings; verify no new booking IDs.
+    before = {row.id for row in db_session.query(Booking).filter(Booking.user_id == venue_id).all()}
     with patch.object(discover_service, "_venue_now", return_value=fixed_now), \
          patch("app.services.resend_client.send_email") as email, \
          patch("app.services.twilio_client.send_sms") as sms:
@@ -43,9 +44,11 @@ def test_booking_request_validation(client, db_session, delta, slot, expected, a
     if expected == 400:
         email.assert_not_called()
         sms.assert_not_called()
-        assert db_session.query(Booking).filter(Booking.user_id == venue_id).count() == 0
+        assert {row.id for row in db_session.query(Booking).filter(Booking.user_id == venue_id).all()} == before
     else:
         assert response.json()["status"] == "confirmed"
+        after = {row.id for row in db_session.query(Booking).filter(Booking.user_id == venue_id).all()}
+        assert len(after - before) == 1 and before <= after
 
 
 @pytest.mark.parametrize("party", [0, -5, 21])
@@ -53,12 +56,13 @@ def test_authenticated_party_size_bounded(client, db_session, party):
     from app.models.restaurant_ext import Booking
     venue_id, _, _ = _onboard_restaurant(client, db_session)
     token, _ = register_user(client, email="diner@example.com", account_type="consumer")
+    before = {row.id for row in db_session.query(Booking).filter(Booking.user_id == venue_id).all()}
     response = client.post("/api/discover/book", headers=auth_headers(token), json={
         "restaurant_id": venue_id, "booking_date": str(date.today() + timedelta(days=1)),
         "booking_time": "19:00", "party_size": party,
     })
     assert response.status_code == 422
-    assert db_session.query(Booking).filter(Booking.user_id == venue_id).count() == 0
+    assert {row.id for row in db_session.query(Booking).filter(Booking.user_id == venue_id).all()} == before
 
 
 def test_authenticated_booking_cannot_target_a_diner(client, db_session):
