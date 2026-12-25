@@ -2330,7 +2330,14 @@
     "feat_intelligence": "Inteligência AI para o restaurante",
     "feat_intelligence_desc": "Sentimento, previsões, estoque, análise de equipe, Pergunte ao Flavor.",
     "feat_link": "Seu link de reservas",
-    "feat_link_desc": "Compartilhe um link — seus clientes reservam sem conta."
+    "feat_link_desc": "Compartilhe um link — seus clientes reservam sem conta.",
+    "trialNoCard": "Não é preciso cartão para começar.",
+    "trialEndsNoCard": "Seu teste termina em {{date}}. Para continuar, adicione um cartão no portal de cobrança; sem cartão ele para e nada é cobrado.",
+    "endsOn": "Seu plano termina em {{date}} e não será renovado.",
+    "annualCta": "Pagamento anual — €690/ano (2 meses grátis)",
+    "foundersTitle": "Oferta fundadores: €149 por janeiro, fevereiro e março de 2027, pagos antecipadamente",
+    "foundersNote": "Só para os primeiros {{spots}} restaurantes, até 31 de dezembro. Termina sozinha em 31 de março de 2027: você continua só se escolher um plano.",
+    "foundersCta": "Ativar a oferta fundadores"
   },
   "sharePage": {
     "fromFriend": "O vibe SavoryMind de um amigo. Quer descobrir o seu?"

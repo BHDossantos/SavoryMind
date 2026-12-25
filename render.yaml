@@ -84,6 +84,10 @@ services:
         sync: false
       - key: STRIPE_RESTAURANT_PRICE_ID
         sync: false
+      - key: STRIPE_RESTAURANT_ANNUAL_PRICE_ID     # optional €690/year Price; unset = annual not offered
+        sync: false
+      - key: STRIPE_RESTAURANT_FOUNDERS_PRICE_ID   # optional ONE-TIME €149 Price; unset = founders offer not offered
+        sync: false
       - key: STRIPE_RESTAURANT_TRIAL_DAYS
         sync: false
       - key: SPOTIFY_CLIENT_ID

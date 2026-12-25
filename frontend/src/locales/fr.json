@@ -2330,7 +2330,14 @@
     "feat_intelligence": "Intelligence AI pour le restaurant",
     "feat_intelligence_desc": "Sentiment, prévisions, stock, analyses du personnel, Demandez à Flavor.",
     "feat_link": "Votre lien de réservation",
-    "feat_link_desc": "Partagez un lien — vos clients réservent sans compte."
+    "feat_link_desc": "Partagez un lien — vos clients réservent sans compte.",
+    "trialNoCard": "Aucune carte requise pour commencer.",
+    "trialEndsNoCard": "Votre essai se termine le {{date}}. Pour continuer, ajoutez une carte dans le portail de facturation ; sans carte, il s'arrête et rien n'est facturé.",
+    "endsOn": "Votre offre se termine le {{date}} et ne sera pas renouvelée.",
+    "annualCta": "Paiement annuel — €690/an (2 mois offerts)",
+    "foundersTitle": "Offre fondateurs : €149 pour janvier, février et mars 2027, payés d'avance",
+    "foundersNote": "Réservée aux {{spots}} premiers restaurants, jusqu'au 31 décembre. Elle se termine d'elle-même le 31 mars 2027 : vous continuez seulement si vous choisissez une offre.",
+    "foundersCta": "Profiter de l'offre fondateurs"
   },
   "sharePage": {
     "fromFriend": "L'ambiance SavoryMind d'un ami. Vous voulez découvrir la vôtre ?"

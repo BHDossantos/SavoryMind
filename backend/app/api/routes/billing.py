@@ -11,8 +11,10 @@ between "free" and "premium" as the subscription's status changes. Checkout
 and portal are thin redirectors to Stripe-hosted pages.
 """
 import logging
+from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Body, Depends, HTTPException, Request
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from ...core.config import settings
@@ -56,9 +58,11 @@ def _verified_plan(user: User, sub, subscription_id: str) -> str:
             or not sub.get("status")):
         raise RuntimeError("Subscription identity could not be confirmed")
     consumer = settings.stripe_price_id
-    restaurant = settings.stripe_restaurant_price_id
-    expected = restaurant if user.account_type == "restaurant" else consumer
-    if not expected or (consumer and consumer == restaurant):
+    # Monthly and annual restaurant Prices both grant "pro"; the founders
+    # offer keeps the monthly Price as its only subscription item.
+    restaurant = stripe_service.restaurant_price_ids()
+    expected = restaurant if user.account_type == "restaurant" else ({consumer} if consumer else set())
+    if not expected or (consumer and consumer in restaurant):
         raise RuntimeError("Subscription product configuration is ambiguous")
     items = sub.get("items") or {}
     data = items.get("data")
@@ -66,7 +70,7 @@ def _verified_plan(user: User, sub, subscription_id: str) -> str:
         raise RuntimeError("Complete subscription items unavailable")
     # This application sells exactly one recurring price per subscription.
     # Unknown/add-on/multi-product shapes do not imply an entitlement.
-    eligible = len(data) == 1 and data[0].get("quantity") == 1 and _stripe_id(data[0].get("price")) == expected
+    eligible = len(data) == 1 and data[0].get("quantity") == 1 and _stripe_id(data[0].get("price")) in expected
     if eligible and sub.get("status") in _PREMIUM_STATUSES:
         return "pro" if user.account_type == "restaurant" else "premium"
     return "free"
@@ -77,11 +81,19 @@ def _store_subscription(db, user, sub, sub_id, evt_ts=None):
     if plan == "free" and user.stripe_subscription_id and user.stripe_subscription_id != sub_id:
         # An unrelated subscription must not revoke a separately tracked plan.
         return
+    cancel_at_period_end = bool(sub.get("cancel_at_period_end", False))
+    if (plan == "pro" and user.account_type == "restaurant"
+            and stripe_service.founders_end_needs_scheduling(sub)):
+        # The founding offer covers January–March 2027 and must not roll into
+        # €69/month by itself. Raises on provider errors: nothing is stored,
+        # the webhook answers 503 and Stripe redelivers until it sticks.
+        stripe_service.mark_founders_subscription_ending(sub_id)
+        cancel_at_period_end = True
     if evt_ts is not None:
         user.stripe_event_ts = evt_ts
     user.stripe_subscription_id = sub_id
     user.subscription_status = sub.get("status")
-    user.subscription_cancel_at_period_end = bool(sub.get("cancel_at_period_end", False))
+    user.subscription_cancel_at_period_end = cancel_at_period_end
     items = sub["items"]["data"]
     period_end = sub.get("current_period_end")
     if period_end is None and len(items) == 1:
@@ -223,10 +235,14 @@ def create_portal(
     return {"url": url}
 
 
-# ── Restaurant subscription (€99/mo) ─────────────────────────────────────────
-# Separate Price + entitlement ("pro") from the consumer Premium plan, but the
+# ── Restaurant subscription (€69/month, €690/year, founders €149) ────────────
+# Separate Prices + entitlement ("pro") from the consumer Premium plan, but the
 # same Stripe customer/subscription columns and the same webhook. A restaurant
 # is "pro" while its subscription is active/trialing.
+
+
+class RestaurantCheckoutRequest(BaseModel):
+    plan: Literal["monthly", "annual", "founders"] = "monthly"
 
 def _is_pro(user: User) -> bool:
     return (user.plan or "free") == "pro"
@@ -252,7 +268,12 @@ def restaurant_billing_status(current_user: User = Depends(get_current_user)):
             if current_user.subscription_period_end else None
         ),
         "billing_configured": stripe_service.is_restaurant_configured(),
-        "trial_days": settings.stripe_restaurant_trial_days,
+        # Trial on the monthly plan for this owner (0 after a first
+        # subscription, or when the trial is switched off).
+        "trial_days": stripe_service.restaurant_trial_days(current_user),
+        # Plans that can be bought now; the billing page shows only these.
+        "plans": stripe_service.available_restaurant_plans(),
+        "founders_spots": stripe_service.FOUNDERS_SPOTS,
     }
 
 
@@ -260,27 +281,51 @@ def restaurant_billing_status(current_user: User = Depends(get_current_user)):
 @limiter.limit("10/minute")
 def create_restaurant_checkout(
     request: Request,
+    body: Optional[RestaurantCheckoutRequest] = Body(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Start the restaurant €99/mo subscription. Returns a Stripe-hosted URL."""
+    """Start a restaurant subscription. Body {"plan": "monthly" | "annual" |
+    "founders"} (default monthly; anything else is rejected with 422).
+    Returns a Stripe-hosted URL."""
     _require_restaurant(current_user)
+    plan = (body or RestaurantCheckoutRequest()).plan
     if not stripe_service.is_restaurant_configured():
         raise HTTPException(
             status_code=503,
             detail="Billing isn't available yet. Please check back soon.",
+        )
+    if plan not in stripe_service.available_restaurant_plans():
+        raise HTTPException(
+            status_code=409,
+            detail="That plan isn't available right now.",
         )
     if _has_active_subscription(current_user):
         raise HTTPException(
             status_code=409,
             detail="You already have an active subscription.",
         )
+    if plan == stripe_service.PLAN_FOUNDERS:
+        try:
+            taken = stripe_service.founders_spots_taken()
+        except Exception:
+            # Fail closed: never oversell the founding spots on a provider blip.
+            logger.exception("Could not count founders subscriptions")
+            raise HTTPException(
+                status_code=503,
+                detail="The founding offer can't be checked right now. Please try again.",
+            )
+        if taken >= stripe_service.FOUNDERS_SPOTS:
+            raise HTTPException(
+                status_code=409,
+                detail="All founding spots have been taken.",
+            )
     try:
         customer_id = stripe_service.get_or_create_customer(current_user)
         if current_user.stripe_customer_id != customer_id:
             current_user.stripe_customer_id = customer_id
             db.commit()
-        url = stripe_service.create_restaurant_checkout_session(current_user, customer_id)
+        url = stripe_service.create_restaurant_checkout_session(current_user, customer_id, plan)
     except HTTPException:
         raise
     except Exception:
