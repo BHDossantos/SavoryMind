@@ -1,0 +1,26 @@
+SavoryMind is a back-office app for independent restaurants (bookings, menu margins, guest reviews, staff shifts), with a second mode for diners and home cooks.
+
+SIGN-IN
+Every feature needs an account. Please use the demo restaurant account in the App Review Information fields. It already has a menu, bookings, reviews and staff, so every tab has content. Sign in with email and password on the first screen ("Already have an account? Sign in").
+
+FIRST LOAD
+Our server sleeps when idle. The very first sign-in can take up to a minute while it wakes up; after that the app responds normally. If you see a loading spinner on the first attempt, please wait a moment and try again.
+
+WHERE TO LOOK
+- Dashboard (first tab): today's bookings, a health score and a short daily plan.
+- Bookings: from the dashboard quick actions.
+- Menu (second tab): price, food cost and margin per dish.
+- Reviews (fourth tab): review sentiment and the themes guests mention most.
+- More > Staff: team, shifts, clock in and out.
+
+PERMISSIONS
+- Camera and photos: only in the diner/home-cook mode, for "Menu Snap" (photograph a restaurant menu to get a suggestion of what to order). Not used in restaurant mode.
+- Notifications: in-app alerts and coaching tips. The app asks for permission once, after sign-in; everything works if you decline.
+
+ACCOUNT DELETION
+Profile (diner/home cook) or More (restaurant) > Delete account. It sends a deletion request tied to the signed-in account.
+
+PURCHASES
+[BRUNO TO CONFIRM before submission: either "This version has no in-app purchases." or the subscription product IDs and how to test them in the sandbox.]
+
+Contact: hello@savorymind.net

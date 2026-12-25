@@ -1,0 +1,179 @@
+name: Store Screenshots
+
+# Builds the real app with generic fixture data (EXPO_PUBLIC_SCREENSHOT_FIXTURES=1,
+# set ONLY in this workflow) and captures App Store / Google Play screenshots
+# on simulators and an emulator. No EAS, no store credentials, no secrets, and
+# no calls to the production API. Screenshots are uploaded as artifacts.
+# See mobile/store/STORE-RELEASE.md.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'mobile/store/**'
+      - 'mobile/services/screenshotFixtures.js'
+      - '.github/workflows/store-screenshots.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: '1'
+  EXPO_NO_TELEMETRY: '1'
+  EXPO_PUBLIC_API_URL: https://api.example.invalid
+  EXPO_PUBLIC_SCREENSHOT_FIXTURES: '1'
+
+jobs:
+  listing:
+    name: Listing limits and public URLs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check listing text against store limits
+        run: node mobile/store/scripts/check-listing.cjs | tee listing-check.txt
+      - name: Check support, privacy and terms URLs respond
+        # Report only: the web service sleeps on Render's free plan, so a slow
+        # first answer is recorded rather than failing the job.
+        run: |
+          for u in \
+            https://savorymind.net \
+            https://savorymind.net/support \
+            https://savorymind.net/legal/privacy \
+            https://savorymind.net/legal/terms \
+            https://savorymind.net/legal/refunds \
+            https://savorymind.net/legal/account-deletion \
+            https://api.savorymind.net/health \
+            https://savorymind-api.onrender.com/health ; do
+            printf '%s ' "$u"
+            curl -sS -o /dev/null -L --max-time 90 -w '%{http_code} %{time_total}s final=%{url_effective}\n' "$u" || echo "request failed"
+          done | tee url-check.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: store-listing-checks
+          path: |
+            listing-check.txt
+            url-check.txt
+          retention-days: 14
+
+  ios:
+    name: iOS screenshots (6.9", 6.5", iPad 13")
+    runs-on: macos-15
+    # Each new simulator's first boot can take 6 to 12 minutes on the runner.
+    timeout-minutes: 120
+    env:
+      # Same toolchain as mobile-native-validation.yml (SDK 55 needs Xcode 26.2+).
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install locked mobile dependencies
+        run: npm ci --ignore-scripts
+      - name: Generate iOS project
+        run: npx --no-install expo prebuild --platform ios --no-install
+      - name: Install native pods
+        working-directory: mobile/ios
+        run: pod install
+      - name: Build Release simulator app (JS bundled with fixtures)
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/SavoryMind.xcworkspace -scheme SavoryMind \
+            -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build \
+            2>&1 | tee "$RUNNER_TEMP/ios-build.log" | grep -E 'error:|warning: The|BUILD (SUCCEEDED|FAILED)' || true
+          test -d "$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator/SavoryMind.app"
+      - name: Capture screenshots
+        run: bash store/screenshots/capture-ios.sh "$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator/SavoryMind.app" "$RUNNER_TEMP/shots"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-screenshots-ios
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-screenshots-ios-build-log
+          path: ${{ runner.temp }}/ios-build.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  android:
+    name: Google Play phone screenshots (1080x1920)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - name: Install locked mobile dependencies
+        run: npm ci --ignore-scripts
+      - name: Generate Android project
+        run: npx --no-install expo prebuild --platform android --no-install
+      - name: Build release APK for the x86_64 emulator (debug-signed, not for upload)
+        working-directory: mobile/android
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --max-workers=2 :app:assembleRelease \
+            -PreactNativeArchitectures=x86_64 2>&1 | tee "$RUNNER_TEMP/android-build.log" | tail -40
+      - name: Enable KVM for the emulator
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Capture screenshots on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash mobile/store/screenshots/capture-android.sh mobile/android/app/build/outputs/apk/release/app-release.apk "${{ runner.temp }}/shots/play-phone"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-screenshots-android
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-screenshots-android-build-log
+          path: ${{ runner.temp }}/android-build.log
+          if-no-files-found: ignore
+          retention-days: 14
