@@ -44,6 +44,10 @@ const PUBLIC_ROUTES = [
   "/calcolatore-spreco",
   "/ridurre-lo-spreco",
   "/sitemap.xml",
+  // Branded "not found" page. Without this a logged-out visitor on a
+  // mistyped or old link saw "Loading SavoryMind..." and was then sent to
+  // the sign-in form instead of the 404 page with its way back home.
+  "/404",
   // Public anonymous-feedback flow — a diner scans an employee's printed
   // QR code and lands here. No account required.
   "/scan/[token]",
@@ -157,6 +161,7 @@ function AppContent({ Component, pageProps }) {
     // viral/guest flows.
     const stayWhenLoggedIn =
       router.pathname === "/" ||
+      router.pathname === "/404" ||
       router.pathname === "/support" ||
       router.pathname.startsWith("/legal") ||
       router.pathname === "/discover/mood" ||

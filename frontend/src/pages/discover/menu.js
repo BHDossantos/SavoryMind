@@ -16,6 +16,7 @@ import { api } from "../../services/api";
 import { downscaleImage } from "../../utils/image";
 import { stashWedgeTaste } from "../../utils/wedgeTaste";
 import { track } from "../../lib/analytics";
+import { guestAllergenChips, allergenSafetyNote } from "../../utils/guestAllergens";
 
 const POPULAR_CUISINES = ["Italian", "Japanese", "Mexican", "Indian", "French", "Mediterranean", "Thai"];
 const DIETARY = [
@@ -164,13 +165,14 @@ export default function MenuSnapPage() {
                     <div>
                       <p className="text-sm font-semibold text-gray-800 mb-2">{t("menuSnapPage.q4b")}</p>
                       <div className="flex flex-wrap gap-2">
-                        {DIETARY.map((d) => (
-                          <button key={d.id} onClick={() => toggleDietary(d.id)}
+                        {[...DIETARY.map((d) => ({ id: d.id, label: t(d.labelKey) })), ...guestAllergenChips(i18n?.language)].map((d) => (
+                          <button key={d.id} type="button" onClick={() => toggleDietary(d.id)} aria-pressed={dietary.includes(d.id)}
                             className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${dietary.includes(d.id) ? "bg-amber-600 text-white border-amber-600" : "border-gray-200 text-gray-600 hover:border-amber-300"}`}>
-                            {t(d.labelKey)}
+                            {d.label}
                           </button>
                         ))}
                       </div>
+                      <p className="mt-2 text-xs text-gray-500">{allergenSafetyNote(i18n?.language)}</p>
                     </div>
                     <button onClick={submit} disabled={loading}
                       className="w-full bg-amber-600 text-white font-bold py-3 rounded-xl hover:bg-amber-700 disabled:opacity-60 transition-colors text-sm">
