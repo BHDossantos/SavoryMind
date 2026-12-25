@@ -1,37 +1,47 @@
-"""Shared Anthropic Claude client.
+"""Shared AI client facade (historically Claude-only, hence the name).
 
-Goal: every backend feature that wants to use Claude calls a single helper
+Goal: every backend feature that wants an AI answer calls a single helper
 that handles the SDK setup, prompt caching, JSON-schema output, refusal
 detection, and timeout/error handling. Returns None on any failure so
 callers can fall back to a rules-based path without crashing the request.
 
-Why this exists:
-  - assistant_service.py was the first feature to use Claude; the
-    recommendation, trends, marketing, training, and review-enrichment
-    features all want the same call shape.
-  - Keeping the SDK boilerplate (output_config, cache_control,
-    refusal-handling) in one place means a future model upgrade or API
-    change touches one file, not six.
+Providers:
+  The provider is picked by ``ai_client.active_provider()``: AI_PROVIDER
+  if set, otherwise the first of ANTHROPIC_API_KEY, OPENAI_API_KEY (alias
+  openAIapikey), GEMINI_API_KEY (alias GOOGLE_API_KEY) that is set.
+  Anthropic calls run here (callers and tests patch ``_get_client``);
+  OpenAI and Gemini calls run in ``ai_client``. The module keeps its name
+  so the ~20 call sites and their tests don't change.
+
+  ``call_json`` and ``call_text`` work on all three providers.
+  ``call_with_tools`` (Flavor's multi-turn tool loop) is Anthropic-only:
+  ``tools_configured()`` says whether it can run, and callers fall back
+  to the no-tools ``call_json`` path when it can't.
 
 Configuration:
-  ANTHROPIC_API_KEY env var. If unset, is_configured() returns False and
-  every call_json() returns None — features cleanly degrade to their
-  pre-Claude implementation.
+  No key set → is_configured() returns False and every call returns
+  None — features cleanly degrade to their pre-AI implementation.
 """
 import json
 import logging
 import os
 from typing import Any, Optional
 
+from . import ai_client
+
 logger = logging.getLogger(__name__)
 
 # Default model — single source of truth so we don't have "claude-opus-4-7"
-# hardcoded in five different services.
-DEFAULT_MODEL = "claude-opus-4-7"
+# hardcoded in five different services. Callers pass DEFAULT_MODEL or
+# BATCH_MODEL as a *tier*: on Anthropic they resolve to these ids (or the
+# ANTHROPIC_MODEL / ANTHROPIC_BATCH_MODEL / AI_MODEL / AI_BATCH_MODEL
+# overrides); on OpenAI and Gemini they pick that provider's default or
+# batch model.
+DEFAULT_MODEL = ai_client.DEFAULT_MODELS[ai_client.ANTHROPIC][0]
 
 # Faster/cheaper model for batch enrichment work (e.g. per-review theme
 # extraction) where Opus would be overkill.
-BATCH_MODEL = "claude-haiku-4-5-20251001"
+BATCH_MODEL = ai_client.DEFAULT_MODELS[ai_client.ANTHROPIC][1]
 
 
 # ── Flavor — SavoryMind's unified AI voice ────────────────────────────────
@@ -108,8 +118,35 @@ _client = None
 
 def is_configured() -> bool:
     """Cheap precheck so route handlers can skip building the prompt
-    payload at all when the API key isn't set."""
-    return bool(os.getenv("ANTHROPIC_API_KEY"))
+    payload at all when no AI provider key is set."""
+    return ai_client.is_configured()
+
+
+def active_provider() -> Optional[str]:
+    """"anthropic", "openai", "gemini", or None when AI is off."""
+    return ai_client.active_provider()
+
+
+def _provider() -> str:
+    # When is_configured() is True but no key is visible (tests patch
+    # is_configured), keep the historical Anthropic path.
+    return ai_client.active_provider() or ai_client.ANTHROPIC
+
+
+def tools_configured() -> bool:
+    """True when call_with_tools can run: the multi-turn tool loop is
+    Anthropic-only, so it needs Anthropic to be the active provider."""
+    return is_configured() and _provider() == ai_client.ANTHROPIC
+
+
+def _tier(model: str) -> str:
+    return "batch" if model == BATCH_MODEL else "default"
+
+
+def _anthropic_model(model: str) -> str:
+    if model in (DEFAULT_MODEL, BATCH_MODEL):
+        return ai_client.resolve_model(ai_client.ANTHROPIC, _tier(model))
+    return model
 
 
 def _get_client():
@@ -129,44 +166,99 @@ def call_json(
     max_tokens: int = 2048,
     cache_system: bool = True,
 ) -> Optional[dict]:
-    """Call Claude with `system_prompt` + `user_payload` and expect a JSON
-    response matching `schema`. Returns the parsed dict, or None on any
-    failure (no API key, network error, refusal, schema mismatch).
+    """Call the active AI provider with `system_prompt` + `user_payload`
+    and expect a JSON response matching `schema`. Returns the parsed dict,
+    or None on any failure (no API key, network error, refusal, schema
+    mismatch).
 
     user_payload accepts a string or a dict — dicts are JSON-encoded so
     callers can hand over structured data (user history, sales logs)
     without having to format strings.
 
+    model: DEFAULT_MODEL / BATCH_MODEL select a tier (see above); any
+    other value is used as-is on Anthropic and treated as the default
+    tier elsewhere.
+
     cache_system=True (default) wraps the system prompt with ephemeral
-    cache control so repeated calls with the same prompt skip prompt-
-    processing cost. Set False if you're inlining per-request data into
-    the system prompt — caching it would be pointless.
+    cache control on Anthropic so repeated calls with the same prompt
+    skip prompt-processing cost. Set False if you're inlining per-request
+    data into the system prompt — caching it would be pointless. (OpenAI
+    and Gemini cache repeated prefixes automatically.)
     """
     if not is_configured():
         return None
 
-    if not isinstance(user_payload, str):
-        try:
-            user_payload = json.dumps(user_payload, default=str, ensure_ascii=False)
-        except Exception:
-            logger.exception("claude_client: failed to serialize user_payload")
-            return None
+    provider = _provider()
+    if provider != ai_client.ANTHROPIC:
+        return ai_client.call_json(
+            system_prompt, user_payload, schema,
+            provider=provider, tier=_tier(model), max_tokens=max_tokens,
+        )
 
+    user_text = ai_client.serialize_payload(user_payload)
+    if user_text is None:
+        return None
+    return _anthropic_json(
+        system_prompt, user_text, schema,
+        model=_anthropic_model(model), max_tokens=max_tokens, cache_system=cache_system,
+    )
+
+
+def call_text(
+    system_prompt: str,
+    user_payload: Any,
+    *,
+    model: str = DEFAULT_MODEL,
+    max_tokens: int = 1024,
+) -> Optional[str]:
+    """Plain-text answer from the active provider, or None on any failure."""
+    if not is_configured():
+        return None
+    provider = _provider()
+    if provider != ai_client.ANTHROPIC:
+        return ai_client.call_text(
+            system_prompt, user_payload,
+            provider=provider, tier=_tier(model), max_tokens=max_tokens,
+        )
+    user_text = ai_client.serialize_payload(user_payload)
+    if user_text is None:
+        return None
+    return _anthropic_text(system_prompt, user_text, model=_anthropic_model(model), max_tokens=max_tokens)
+
+
+def _anthropic_json(
+    system_prompt: str,
+    user_text: str,
+    schema: Optional[dict],
+    *,
+    model: str,
+    max_tokens: int,
+    cache_system: bool = True,
+    image: Optional[dict] = None,
+) -> Optional[dict]:
+    """Anthropic Messages call returning a parsed JSON object or None."""
     try:
         client = _get_client()
         system_blocks = [{"type": "text", "text": system_prompt}]
         if cache_system:
             system_blocks[0]["cache_control"] = {"type": "ephemeral"}
 
-        response = client.messages.create(
-            model=model,
-            max_tokens=max_tokens,
-            system=system_blocks,
-            messages=[{"role": "user", "content": user_payload}],
-            output_config={
-                "format": {"type": "json_schema", "schema": schema}
-            },
-        )
+        content: Any = user_text
+        if image:
+            content = [
+                {"type": "image", "source": {"type": "base64", "media_type": image["media_type"],
+                                             "data": image["data"]}},
+                {"type": "text", "text": user_text},
+            ]
+        kwargs: dict[str, Any] = {
+            "model": model,
+            "max_tokens": max_tokens,
+            "system": system_blocks,
+            "messages": [{"role": "user", "content": content}],
+        }
+        if schema:
+            kwargs["output_config"] = {"format": {"type": "json_schema", "schema": schema}}
+        response = client.messages.create(**kwargs)
 
         if getattr(response, "stop_reason", None) == "refusal":
             logger.warning("claude_client: model refused the request")
@@ -176,16 +268,36 @@ def call_json(
         if not text:
             return None
 
-        return json.loads(text)
+        if schema:
+            return json.loads(text)
+        return ai_client.parse_json_object(text)
     except Exception:
         logger.exception("claude_client.call_json failed")
         return None
 
 
+def _anthropic_text(system_prompt: str, user_text: str, *, model: str, max_tokens: int) -> Optional[str]:
+    try:
+        response = _get_client().messages.create(
+            model=model,
+            max_tokens=max_tokens,
+            system=[{"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}],
+            messages=[{"role": "user", "content": user_text}],
+        )
+        if getattr(response, "stop_reason", None) == "refusal":
+            logger.warning("claude_client: model refused the request")
+            return None
+        text = "".join(b.text for b in response.content if getattr(b, "type", None) == "text")
+        return text or None
+    except Exception:
+        logger.exception("claude_client.call_text failed")
+        return None
+
+
 # ── Tool-calling layer ─────────────────────────────────────────────────────
 #
-# Used by Phase 7 — Flavor with tools. The caller registers a list of
-# tool definitions (Anthropic schema format) and a dispatcher function.
+# Used by Phase 7 — Flavor with tools. Anthropic-only (see
+# tools_configured). The caller registers a list of tool definitions (Anthropic schema format) and a dispatcher function.
 # This helper handles the multi-turn loop: Claude requests a tool →
 # dispatcher runs it → result fed back → Claude either calls another
 # tool or returns a final answer.
@@ -229,7 +341,7 @@ def call_with_tools(
         "messages":   the full conversation (handy for the next turn)
       }
     """
-    if not is_configured():
+    if not tools_configured():
         return {"answer": None, "tool_calls": [], "messages": messages}
 
     tool_calls_log: list[dict] = []
@@ -240,7 +352,7 @@ def call_with_tools(
 
         for _ in range(_MAX_TOOL_ITERATIONS):
             response = client.messages.create(
-                model=model,
+                model=_anthropic_model(model),
                 max_tokens=max_tokens,
                 system=system_blocks,
                 tools=tools,

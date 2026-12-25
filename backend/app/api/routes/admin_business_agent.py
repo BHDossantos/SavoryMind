@@ -1,8 +1,8 @@
 """SavoryMind's business agent (ported from Jennifer), for admins only.
 
 Gated behind the same ADMIN_EMAILS allowlist as the pilots view, and off
-until BUSINESS_AGENT_ENABLED=true and ANTHROPIC_API_KEY are set on the
-server. The agent only proposes: the result is returned here and nothing
+until BUSINESS_AGENT_ENABLED=true and an AI key (ANTHROPIC_API_KEY,
+OPENAI_API_KEY or GEMINI_API_KEY) are set on the server. The agent only proposes: the result is returned here and nothing
 is sent, posted, stored or changed. The model sees aggregate counts only,
 never names or contact details.
 """

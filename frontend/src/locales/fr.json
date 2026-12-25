@@ -2271,7 +2271,8 @@
     "footer": "Intelligence AI culinaire",
     "bookTitle": "Réservez une table qui le sert",
     "bookSubtitle": "Vrais restaurants près de chez vous qui servent ce plat.",
-    "bookCta": "Réserver"
+    "bookCta": "Réserver",
+    "sampleNotice": "Ceci est une suggestion d'exemple. Les suggestions personnalisées sont désactivées pour le moment."
   },
   "menuSnapPage": {
     "title": "Photographier le menu",

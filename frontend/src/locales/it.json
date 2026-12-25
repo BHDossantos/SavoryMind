@@ -2271,7 +2271,8 @@
     "footer": "Intelligenza AI sul cibo",
     "bookTitle": "Prenota un tavolo dove la fanno",
     "bookSubtitle": "Ristoranti reali vicino a te che servono questo piatto.",
-    "bookCta": "Prenota"
+    "bookCta": "Prenota",
+    "sampleNotice": "Questa è una proposta di esempio. Le proposte personalizzate sono disattivate in questo momento."
   },
   "menuSnapPage": {
     "title": "Fotografa il menu",

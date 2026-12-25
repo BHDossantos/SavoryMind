@@ -2271,7 +2271,8 @@
     "footer": "Inteligencia AI gastronómica",
     "bookTitle": "Reserva mesa donde lo sirven",
     "bookSubtitle": "Restaurantes reales cerca de ti que sirven este plato.",
-    "bookCta": "Reservar"
+    "bookCta": "Reservar",
+    "sampleNotice": "Esta es una propuesta de ejemplo. Las propuestas personalizadas están desactivadas en este momento."
   },
   "menuSnapPage": {
     "title": "Fotografía el menú",
