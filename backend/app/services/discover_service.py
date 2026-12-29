@@ -9,7 +9,7 @@ profile (pure-Python Haversine; no PostGIS dependency).
 """
 import math
 import re
-from datetime import date as date_type, datetime, time, timedelta
+from datetime import date as date_type, datetime, time, timedelta, timezone, tzinfo
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fastapi import HTTPException
 from sqlalchemy import func
@@ -203,9 +203,29 @@ def _date_bookable(restaurant: User, booking_date: date_type, now: datetime) -> 
     return now.date() <= booking_date <= now.date() + timedelta(days=restaurant.booking_window_days or 60)
 
 
-def _slot_bookable(booking_date: date_type, booking_time: str, now: datetime) -> bool:
+def _booking_instant(booking_date: date_type, booking_time: str, zone: tzinfo) -> datetime | None:
+    """Resolve an HH:MM slot only if it denotes exactly one instant in the venue.
+
+    At a spring-forward gap neither fold round-trips to the requested wall
+    time. At a fall-back overlap both folds round-trip but produce different
+    UTC instants. The booking schema has no offset/fold field, so either
+    case must be rejected instead of silently promising a different time.
+    """
     parsed = _parse_booking_time(booking_time)
-    return parsed is not None and datetime.combine(booking_date, parsed, tzinfo=now.tzinfo) > now
+    if parsed is None:
+        return None
+    local = datetime.combine(booking_date, parsed)
+    instants = set()
+    for fold in (0, 1):
+        instant = local.replace(tzinfo=zone, fold=fold).astimezone(timezone.utc)
+        if instant.astimezone(zone).replace(tzinfo=None) == local:
+            instants.add(instant)
+    return next(iter(instants)) if len(instants) == 1 else None
+
+
+def _slot_bookable(booking_date: date_type, booking_time: str, now: datetime) -> bool:
+    instant = _booking_instant(booking_date, booking_time, now.tzinfo)
+    return instant is not None and instant > now.astimezone(timezone.utc)
 
 
 def validate_booking_request(restaurant: User, booking_date: date_type, booking_time: str) -> None:
@@ -215,7 +235,13 @@ def validate_booking_request(restaurant: User, booking_date: date_type, booking_
         raise HTTPException(status_code=400, detail="Invalid booking_time; use HH:MM.")
     if not _date_bookable(restaurant, booking_date, now):
         raise HTTPException(status_code=400, detail="Booking date is outside the restaurant's booking window.")
-    if not _slot_bookable(booking_date, booking_time, now):
+    instant = _booking_instant(booking_date, booking_time, now.tzinfo)
+    if instant is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Booking time is not unique or does not exist in the restaurant's timezone; choose another time.",
+        )
+    if instant <= now.astimezone(timezone.utc):
         raise HTTPException(status_code=400, detail="Booking time has already passed.")
 
 
