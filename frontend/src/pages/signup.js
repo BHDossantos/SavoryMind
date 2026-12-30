@@ -5,6 +5,7 @@ import { signIn } from "next-auth/react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import LanguageSelector from "../components/LanguageSelector";
+import { authText, friendlyAuthError } from "../utils/authErrors";
 
 // Two account-type options after the Food Lover + Food Explorer
 // unification — consumer covers anyone who cooks at home OR eats out
@@ -118,7 +119,7 @@ const SOCIAL = [
 export default function Signup() {
   const { register } = useAuth();
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [accountType, setAccountType] = useState(null);
   const [form, setForm] = useState({ email: "", password: "", display_name: "" });
   const [error, setError] = useState(null);
@@ -145,11 +146,19 @@ export default function Signup() {
     e.preventDefault();
     if (!accountType) { setError(t("auth.pleaseChooseType")); return; }
     if (form.password.length < 6) { setError(t("auth.errors.passwordTooShort")); return; }
+    // The server needs at least 5 characters and a dot in the domain; the
+    // browser's own email check accepts "a@b", which used to come back as
+    // "[object Object]".
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim()) || form.email.trim().length < 5) {
+      setError(authText(i18n?.language).invalidEmail);
+      return;
+    }
+    if (form.display_name.trim().length < 2) { setError(authText(i18n?.language).nameTooShort); return; }
     setLoading(true); setError(null);
     try {
-      await register(form.email, form.password, form.display_name, accountType);
+      await register(form.email.trim(), form.password, form.display_name.trim(), accountType);
     } catch (err) {
-      setError(err.message);
+      setError(friendlyAuthError(err, i18n?.language));
     } finally {
       setLoading(false);
     }

@@ -132,3 +132,115 @@ def verify_deletion(request: Request, body: VerifyDeletion, db: Session = Depend
     db.commit()
     _notify(db, row)
     return {'ok': True, 'status': 'pending_review', 'message': 'Your verified request is saved for review. Deletion has not been confirmed.'}
+
+
+# ── Forgotten password ───────────────────────────────────────────────────────
+# A returning owner who forgot their password had no way back in: the login
+# page offered no reset, and support had to be emailed by hand. The reset link
+# is a short-lived signed token bound to the account's current password hash,
+# so it stops working the moment the password changes (single use) and never
+# needs a database table. The token rides in the URL fragment so it does not
+# reach web-server access logs.
+
+PASSWORD_RESET_MINUTES = 30
+_RESET_PURPOSE = b'savorymind-password-reset-v1:'
+_RESET_SENT_MESSAGE = ("If an account with a password exists for that email, we've sent a link "
+                       "to choose a new one. Check your inbox and spam folder.")
+_RESET_INVALID = 'This reset link is invalid, expired, or already used. Ask for a new link from the sign-in page.'
+
+
+class PasswordResetRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=150)
+    language: str | None = Field(default=None, max_length=10)
+
+
+class PasswordResetConfirm(BaseModel):
+    token: str = Field(min_length=20, max_length=600)
+    password: str = Field(min_length=6, max_length=100)
+
+
+def _b64(data: bytes) -> str:
+    import base64
+    return base64.urlsafe_b64encode(data).rstrip(b'=').decode()
+
+
+def _unb64(text: str) -> bytes:
+    import base64
+    return base64.urlsafe_b64decode(text + '=' * (-len(text) % 4))
+
+
+def _password_fingerprint(user: User) -> str:
+    return sha256((user.password_hash or '').encode()).hexdigest()[:24]
+
+
+def _reset_signature(payload: str) -> str:
+    import hmac
+    return _b64(hmac.new(settings.secret_key.encode(), _RESET_PURPOSE + payload.encode(), sha256).digest())
+
+
+def make_password_reset_token(user: User, now: float | None = None) -> str:
+    import json
+    import time
+    expires = int(now if now is not None else time.time()) + PASSWORD_RESET_MINUTES * 60
+    payload = _b64(json.dumps({'uid': user.id, 'exp': expires, 'fp': _password_fingerprint(user)},
+                              separators=(',', ':')).encode())
+    return f'{payload}.{_reset_signature(payload)}'
+
+
+def _user_for_reset_token(db: Session, token: str) -> User | None:
+    import hmac
+    import json
+    import time
+    try:
+        payload, signature = token.split('.')
+        if not hmac.compare_digest(signature, _reset_signature(payload)):
+            return None
+        claims = json.loads(_unb64(payload))
+        if int(claims['exp']) < time.time():
+            return None
+        user = db.get(User, int(claims['uid']))
+    except Exception:
+        return None
+    if user is None or not user.password_hash or not hmac.compare_digest(str(claims.get('fp', '')), _password_fingerprint(user)):
+        return None
+    return user
+
+
+@router.post('/password-reset/request', status_code=200)
+@limiter.limit('5/hour')
+def request_password_reset(request: Request, body: PasswordResetRequest, db: Session = Depends(get_db)):
+    from ...services import email_templates
+    if not resend_client.is_configured():
+        # Say so instead of promising an email that cannot be sent. This does
+        # not depend on whether the address has an account.
+        raise HTTPException(status_code=503, detail='Password reset by email is not available right now. Write to hello@savorymind.net and we will help you sign in.')
+    email = body.email.strip().lower()
+    user = db.query(User).filter(User.email == email).first()
+    if user is not None and user.password_hash:
+        lang = body.language or user.language or 'en'
+        labels = email_templates.password_reset_body(lang)
+        url = settings.frontend_url.rstrip('/') + '/login#reset=' + make_password_reset_token(user)
+        html = (
+            '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#111827;">'
+            f'<p style="font-size:15px;line-height:1.5;">{escape(labels["intro"])}</p>'
+            f'<p style="margin:24px 0;"><a href="{escape(url, quote=True)}" style="background:#ea580c;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;">{escape(labels["cta"])}</a></p>'
+            f'<p style="font-size:13px;color:#4b5563;">{escape(labels["expiry"].format(minutes=PASSWORD_RESET_MINUTES))}</p>'
+            f'<p style="font-size:13px;color:#4b5563;">{escape(labels["ignore"])}</p>'
+            '</div>'
+        )
+        # A failed send is logged by resend_client; the reply stays the same so
+        # the endpoint never reveals which addresses have accounts.
+        resend_client.send_email(to=user.email, subject=email_templates.password_reset_subject(lang), html=html)
+    return {'ok': True, 'message': _RESET_SENT_MESSAGE}
+
+
+@router.post('/password-reset/confirm', status_code=200)
+@limiter.limit('10/hour')
+def confirm_password_reset(request: Request, body: PasswordResetConfirm, db: Session = Depends(get_db)):
+    from ...core.security import hash_password
+    user = _user_for_reset_token(db, body.token.strip())
+    if user is None:
+        raise HTTPException(status_code=400, detail=_RESET_INVALID)
+    user.password_hash = hash_password(body.password)
+    db.commit()
+    return {'ok': True, 'message': 'Your password is changed. Sign in with the new one.'}

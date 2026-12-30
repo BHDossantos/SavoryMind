@@ -5,6 +5,8 @@ import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import LanguageSelector from "../components/LanguageSelector";
+import { ForgotPasswordForm, ResetPasswordForm } from "../components/auth/PasswordReset";
+import { authText, friendlyAuthError } from "../utils/authErrors";
 
 const SOCIAL_PROVIDERS = [
   {
@@ -125,8 +127,14 @@ export async function loadLoginProviders(fetchProviders = fetch) {
 export default function Login() {
   const { login } = useAuth();
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n?.language || "en";
   const [form, setForm] = useState({ email: "", password: "" });
+  // "signin" | "forgot" | "reset". The reset email links to /login#reset=<token>;
+  // the token stays in the fragment so it never reaches server logs.
+  const [mode, setMode] = useState("signin");
+  const [resetToken, setResetToken] = useState(null);
+  const [notice, setNotice] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [warmingUp, setWarmingUp] = useState(false);
@@ -139,6 +147,15 @@ export default function Login() {
       if (active) setConfiguredProviders(providers);
     });
     return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const match = window.location.hash.match(/[#&]reset=([^&]+)/);
+    if (!match) return;
+    setResetToken(decodeURIComponent(match[1]));
+    setMode("reset");
+    try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch {}
   }, []);
 
   useEffect(() => {
@@ -156,11 +173,12 @@ export default function Login() {
     setLoading(true);
     setWarmingUp(false);
     setError(null);
+    setNotice(null);
     const warmTimer = setTimeout(() => setWarmingUp(true), 4000);
     try {
       await login(form.email, form.password);
     } catch (err) {
-      setError(err.message);
+      setError(friendlyAuthError(err, lang));
     } finally {
       clearTimeout(warmTimer);
       setLoading(false);
@@ -206,7 +224,24 @@ export default function Login() {
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+          {mode === "forgot" ? (
+            <ForgotPasswordForm lang={lang} initialEmail={form.email} onBack={() => setMode("signin")} />
+          ) : mode === "reset" ? (
+            <ResetPasswordForm
+              lang={lang}
+              token={resetToken}
+              onBack={() => setMode("signin")}
+              onDone={(message) => { setNotice(message); setResetToken(null); setMode("signin"); }}
+            />
+          ) : (
+          <>
           <h1 className="text-xl font-bold text-gray-900 mb-6">{t("auth.signInTitle")}</h1>
+
+          {notice && (
+            <div role="status" className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800">
+              {notice}
+            </div>
+          )}
 
           {error && (
             <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
@@ -283,6 +318,15 @@ export default function Login() {
                 {t("auth.warmingUp")}
               </p>
             )}
+            <p className="text-center text-sm">
+              <button
+                type="button"
+                onClick={() => { setError(null); setNotice(null); setMode("forgot"); }}
+                className="text-gray-600 hover:text-gray-900 hover:underline"
+              >
+                {authText(lang).forgot}
+              </button>
+            </p>
           </form>
 
           <div className="mt-6 pt-5 border-t border-gray-100 text-center space-y-2">
@@ -299,6 +343,8 @@ export default function Login() {
               </Link>
             </p>
           </div>
+          </>
+          )}
         </div>
       </div>
     </div>
