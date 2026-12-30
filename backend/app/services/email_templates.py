@@ -341,3 +341,51 @@ def reminder_sms(lang: str, *, rest_label: str, party_size: int, booking_date: s
         "fr": (f"Rappel SavoryMind : vous avez une réservation chez {rest_label} le {booking_date} à {booking_time}, "
                f"table de {party_size}. Si quelque chose a changé, prévenez le restaurant."),
     })
+
+
+# ── Password reset ───────────────────────────────────────────────────────────
+
+def password_reset_subject(lang: str) -> str:
+    return _pick(lang, {
+        "en": "Reset your SavoryMind password",
+        "it": "Reimposta la password di SavoryMind",
+        "es": "Restablece tu contraseña de SavoryMind",
+        "pt": "Redefina sua senha do SavoryMind",
+        "fr": "Réinitialisez votre mot de passe SavoryMind",
+    })
+
+
+def password_reset_body(lang: str) -> dict[str, str]:
+    """Labels for the reset email. `minutes` is filled in by the caller."""
+    return _pick(lang, {
+        "en": {
+            "intro": "Someone asked to reset the password for this SavoryMind account. If it was you, choose a new password here:",
+            "cta": "Choose a new password",
+            "expiry": "The link works once and for {minutes} minutes.",
+            "ignore": "If you didn't ask for this, ignore this email. Your password stays the same.",
+        },
+        "it": {
+            "intro": "È stato chiesto di reimpostare la password di questo account SavoryMind. Se sei stato tu, scegli una nuova password qui:",
+            "cta": "Scegli una nuova password",
+            "expiry": "Il link funziona una sola volta e per {minutes} minuti.",
+            "ignore": "Se non l'hai chiesto tu, ignora questa email. La password resta quella di prima.",
+        },
+        "es": {
+            "intro": "Alguien pidió restablecer la contraseña de esta cuenta de SavoryMind. Si fuiste tú, elige una nueva contraseña aquí:",
+            "cta": "Elegir una nueva contraseña",
+            "expiry": "El enlace funciona una sola vez y durante {minutes} minutos.",
+            "ignore": "Si no lo pediste, ignora este correo. Tu contraseña no cambia.",
+        },
+        "pt": {
+            "intro": "Alguém pediu para redefinir a senha desta conta SavoryMind. Se foi você, escolha uma nova senha aqui:",
+            "cta": "Escolher uma nova senha",
+            "expiry": "O link funciona uma única vez e por {minutes} minutos.",
+            "ignore": "Se não foi você, ignore este e-mail. Sua senha continua a mesma.",
+        },
+        "fr": {
+            "intro": "Quelqu'un a demandé à réinitialiser le mot de passe de ce compte SavoryMind. Si c'était vous, choisissez un nouveau mot de passe ici :",
+            "cta": "Choisir un nouveau mot de passe",
+            "expiry": "Le lien fonctionne une seule fois et pendant {minutes} minutes.",
+            "ignore": "Si vous n'avez rien demandé, ignorez cet e-mail. Votre mot de passe ne change pas.",
+        },
+    })
