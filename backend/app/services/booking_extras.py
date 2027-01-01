@@ -30,7 +30,9 @@ def build_ics(booking: Booking, *, restaurant_name: str, location: str = "") -> 
 
     uid = f"booking-{booking.id}@savorymind.net"
     summary = _esc(f"Table at {restaurant_name}")
-    desc = _esc(f"Party of {booking.party_size}. {booking.notes or ''}".strip())
+    # The .ics endpoint is public and keyed by a sequential booking id, so it
+    # must not carry the guest's free-text notes (allergies, names, phones).
+    desc = _esc(f"Party of {booking.party_size}.")
     loc = _esc(location)
 
     # Note: emitting floating local time (no Z, no TZID). Diner calendars
