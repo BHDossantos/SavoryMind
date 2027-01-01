@@ -35,7 +35,7 @@ const FAQS = [
   },
   {
     q: "Come fa il calcolatore a stimare la mia cifra?",
-    a: "Incrocia i tuoi numeri (coperti, scontrino, staff, acquisti) con i riferimenti di settore e produce una fascia onesta €X–€Y al mese, scomposta per causa. Ogni voce è spiegata: nessuna scatola nera.",
+    a: "Incrocia i tuoi numeri (coperti, scontrino, staff, acquisti) con i riferimenti di settore e produce una fascia onesta (per esempio €600–€1.100 al mese), scomposta per causa. Ogni voce è spiegata: nessuna scatola nera.",
   },
   {
     q: "I miei dati vengono salvati?",

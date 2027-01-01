@@ -7,8 +7,11 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import MarketingShell, { signupHref } from "../components/marketing/MarketingShell";
 
-// TODO(Bruno): replace with the real business WhatsApp number once active.
-const WHATSAPP_URL = "https://wa.me/393000000000";
+// The WhatsApp card shows only once a real business number is set
+// (NEXT_PUBLIC_WHATSAPP_NUMBER, digits with country code, e.g. 39...).
+// Until then visitors see email and demo booking, not a dead link.
+const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+const WHATSAPP_URL = WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}` : null;
 const CONTACT_EMAIL = "ciao@savorymind.net";
 
 export default function Contatti() {
@@ -51,7 +54,7 @@ export default function Contatti() {
       </section>
 
       <section className="max-w-5xl mx-auto px-5 sm:px-6 pb-16 md:pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className={`grid grid-cols-1 ${WHATSAPP_URL ? "md:grid-cols-3" : "md:grid-cols-2"} gap-6`}>
           {/* Email */}
           <div className="bg-white border border-stone-200 rounded-3xl p-7 shadow-sm flex flex-col">
             <span className="text-3xl" aria-hidden="true">✉️</span>
@@ -69,6 +72,7 @@ export default function Contatti() {
           </div>
 
           {/* WhatsApp */}
+          {WHATSAPP_URL && (
           <div className="bg-white border-2 border-brand-200 rounded-3xl p-7 shadow-md flex flex-col relative">
             <span className="absolute -top-3 left-7 bg-brand-500 text-white text-xs font-extrabold uppercase tracking-wide rounded-full px-3 py-1">
               Il più rapido
@@ -88,6 +92,7 @@ export default function Contatti() {
               Apri WhatsApp
             </a>
           </div>
+          )}
 
           {/* Demo */}
           <div className="bg-white border border-stone-200 rounded-3xl p-7 shadow-sm flex flex-col">
