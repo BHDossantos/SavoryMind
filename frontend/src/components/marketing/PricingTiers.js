@@ -1,5 +1,5 @@
 /**
- * PricingTiers — the SavoryMind plan, the founding offer and the guarantee box.
+ * PricingTiers — the SavoryMind plan and the guarantee box.
  * Shared by the homepage pricing section and /pricing (both locales) so
  * the numbers can never drift apart.
  *
@@ -10,9 +10,8 @@
  *   - €69/month or €690/year for the booking tool, no commission on the
  *     restaurant's own diners;
  *   - €2 per seated party, only for diners SavoryMind brings;
- *   - founding offer for the first 10 Rome restaurants until 31 Dec:
- *     January to March for €149 upfront,
- *     price locked, money back if bookings aren't live on 1 January.
+ * The founding offer (first 10 Rome restaurants, until 31 Dec 2026) ended and
+ * was removed on 1 Jan 2027; its terms stay in /legal/terms and /legal/refunds.
  * TIERS keeps its old shape so the JSON-LD offers on /pricing and
  * /ristoranti keep working.
  */
@@ -32,11 +31,6 @@ export const TIERS = [
 ];
 
 export const PER_PARTY_FEE = 2;
-
-export const FOUNDING = {
-  spots: 10,
-  quarterPrice: 149,
-};
 
 const STRINGS = {
   it: {
@@ -60,12 +54,6 @@ const STRINGS = {
     ],
     compare:
       "Per confronto: le grandi piattaforme di prenotazione fanno pagare una commissione per ogni persona che ti portano. Con SavoryMind i €2 valgono per l'intero tavolo, e solo quando il cliente te lo portiamo noi.",
-    foundingBadge: (n) => `Ristoranti fondatori · solo i primi ${n}`,
-    foundingTitle: "Offerta fondatori, fino al 31 dicembre",
-    foundingQuarter: (p) => `€${p} per gennaio, febbraio e marzo, pagati in anticipo`,
-    foundingBody:
-      "Prezzo bloccato. Se le prenotazioni non sono attive nel tuo locale il 1° gennaio, ti restituiamo tutto.",
-    foundingCta: "Prenota una demo",
     guaranteeTitle: "La garanzia SavoryMind",
     guaranteeBody:
       "Provi tutto gratis per 30 giorni. Se non troviamo almeno €500/mese di perdite recuperabili, non paghi. E se la tua cucina è già efficiente, te lo diciamo onestamente — nessun numero gonfiato, mai.",
@@ -92,12 +80,6 @@ const STRINGS = {
     ],
     compare:
       "For comparison: the big booking platforms charge a fee for every person they bring you. With SavoryMind the €2 covers the whole table, and only when we brought you the diner.",
-    foundingBadge: (n) => `Founding restaurants · first ${n} only`,
-    foundingTitle: "Founding offer, until 31 December",
-    foundingQuarter: (p) => `€${p} for January, February and March, paid upfront`,
-    foundingBody:
-      "Price locked. If bookings aren't live at your venue on 1 January, you get all of it back.",
-    foundingCta: "Book a demo",
     guaranteeTitle: "The SavoryMind guarantee",
     guaranteeBody:
       "Try everything free for 30 days. If we don't identify at least €500/month in recoverable losses, you don't pay. And if your kitchen is already efficient, we'll tell you honestly — no inflated numbers, ever.",
@@ -117,7 +99,6 @@ export default function PricingTiers({ lang = "it", showFeatures = true }) {
   const [annual, setAnnual] = useState(false);
   const tier = TIERS[0];
   const price = annual ? tier.annualMonthly : tier.monthly;
-  const demoHref = "/contatti";
 
   return (
     <div>
@@ -148,7 +129,7 @@ export default function PricingTiers({ lang = "it", showFeatures = true }) {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+      <div className="max-w-md mx-auto">
         {/* The plan */}
         <div className="relative flex flex-col rounded-3xl p-7 bg-white border border-stone-200 shadow-sm">
           <h3 className="text-xl font-extrabold text-stone-900">{tier.name}</h3>
@@ -186,23 +167,6 @@ export default function PricingTiers({ lang = "it", showFeatures = true }) {
           </Link>
         </div>
 
-        {/* Founding offer */}
-        <div className="relative flex flex-col rounded-3xl p-7 bg-stone-950 text-white shadow-2xl shadow-brand-200 border border-stone-900">
-          <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-brand-500 text-white text-xs font-extrabold uppercase tracking-wide rounded-full px-4 py-1.5">
-            {s.foundingBadge(FOUNDING.spots)}
-          </span>
-          <h3 className="text-xl font-extrabold text-white">{s.foundingTitle}</h3>
-          <p className="mt-6 text-2xl font-extrabold tracking-tight text-white">
-            {s.foundingQuarter(FOUNDING.quarterPrice)}
-          </p>
-          <p className="mt-4 text-[15px] leading-relaxed text-stone-200 flex-1">{s.foundingBody}</p>
-          <Link
-            href={demoHref}
-            className="mt-7 block text-center font-bold text-base px-5 py-3.5 rounded-2xl transition-colors bg-brand-500 hover:bg-brand-400 text-white"
-          >
-            {s.foundingCta}
-          </Link>
-        </div>
       </div>
 
       <p className="mt-6 text-sm text-stone-500 leading-relaxed text-center max-w-3xl mx-auto">{s.compare}</p>
