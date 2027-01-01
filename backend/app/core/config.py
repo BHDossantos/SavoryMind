@@ -29,12 +29,13 @@ class Settings(BaseSettings):
     app_env: str = "development"  # APP_ENV=production for unmanaged production hosts
     database_url: str = "sqlite:///./savorymind.db"
     cors_origins: list[str] = _default_cors_origins()
-    # Cloud Run revision URLs for *this project's* frontend services only.
-    # The previous regex (https://[a-z0-9-]+\.a\.run\.app$) accepted any Cloud
-    # Run URL across all of GCP, which is far too broad — anyone with a Cloud
-    # Run service could hit our API with credentials. This pattern requires
-    # the savorymind- prefix on the service name.
-    cors_origin_regex: str = r"https://savorymind-[a-z0-9-]+\.a\.run\.app$"
+    # Optional extra origin pattern (CORS_ORIGIN_REGEX). Empty by default:
+    # the live app runs on Render with the explicit cors_origins list above,
+    # and a pattern like https://savorymind-*.a.run.app can be matched by
+    # anyone who names a Cloud Run service "savorymind-...", which would get
+    # credentialed access to the API. cloudbuild.yaml already passes the
+    # frontend's exact URL in CORS_ORIGINS, so Cloud Run needs no pattern.
+    cors_origin_regex: str = ""
     secret_key: str = ""
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
