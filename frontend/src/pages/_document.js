@@ -1,28 +1,40 @@
 import { Html, Head, Main, NextScript } from "next/document";
 
 /**
- * Custom Document — exists for one reason: guaranteed-server-rendered
- * Open Graph tags.
+ * Custom Document — server-rendered defaults that every page gets.
  *
- * _app.js shows a loading spinner during SSR (auth hasn't hydrated yet),
- * so per-page next/head tags never reach link scrapers — WhatsApp,
- * iMessage, Instagram, Slack, Twitter all read the *initial* HTML and
- * run no JS. _document renders on the server unconditionally, before and
- * independent of that gate, so OG tags placed here always unfurl.
+ * Open Graph: only the shared card IMAGE lives here. Public pages render
+ * their own og:title / og:description through next/head (_app.js no longer
+ * gates public routes behind the auth spinner), so a site-wide English
+ * title/description here used to sit next to the page's own tags and made
+ * Italian restaurant pages unfurl as the consumer "Tell us how you feel"
+ * card on WhatsApp, Slack and LinkedIn. Pages without their own og:title
+ * fall back to their <title>, which every public page sets.
  *
- * These are site-wide defaults pointing at the dynamic /api/og/wedge
- * card (the North Star promise). Pages may still set richer per-page
- * title/description via next/head for browsers that run JS; the scraper
- * card is this one, which is exactly the brand moment we want on every
- * shared SavoryMind link.
+ * <html lang>: the Italian marketing pages declare "it" so screen readers
+ * pronounce them correctly and search engines read the right language;
+ * everything else keeps "en" (the app itself switches language at runtime).
  */
 const OG_IMAGE = "https://savorymind.net/api/og/wedge";
-const TITLE = "Tell us how you feel. We'll tell you what to eat.";
-const DESC = "AI food intelligence that reads your mood, your taste, and any menu on earth — then gives you one confident answer.";
 
-export default function Document() {
+// Public pages whose copy is hardcoded in Italian (MarketingShell lang="it").
+const ITALIAN_PAGES = new Set([
+  "/",
+  "/pricing",
+  "/ristoranti",
+  "/come-funziona",
+  "/calcolatore-spreco",
+  "/ridurre-lo-spreco",
+  "/case-studies",
+  "/contatti",
+  "/per-chi-ama-il-cibo",
+]);
+
+export default function Document(props) {
+  const page = props?.__NEXT_DATA__?.page;
+  const lang = ITALIAN_PAGES.has(page) ? "it" : "en";
   return (
-    <Html lang="en">
+    <Html lang={lang}>
       <Head>
         {/* Explicit mobile viewport — don't rely on the framework default,
             so phone rendering stays correct even if a page overrides <Head>. */}
@@ -36,12 +48,8 @@ export default function Document() {
         />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="SavoryMind" />
-        <meta property="og:title" content={TITLE} />
-        <meta property="og:description" content={DESC} />
         <meta property="og:image" content={OG_IMAGE} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={TITLE} />
-        <meta name="twitter:description" content={DESC} />
         <meta name="twitter:image" content={OG_IMAGE} />
       </Head>
       <body>

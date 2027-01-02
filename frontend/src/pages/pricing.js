@@ -7,6 +7,7 @@ import Head from "next/head";
 import Link from "next/link";
 import MarketingShell from "../components/marketing/MarketingShell";
 import PricingTiers, { TIERS } from "../components/marketing/PricingTiers";
+import CommissionCalculator from "../components/marketing/CommissionCalculator";
 
 const FAQS = [
   {
@@ -80,7 +81,7 @@ export default function PricingIT() {
         <meta property="og:title" content="Prezzi — SavoryMind per ristoranti" />
         <meta
           property="og:description"
-          content="Tre piani chiari, prova gratuita di 30 giorni e una garanzia onesta: se non troviamo €500/mese di perdite recuperabili, non paghi."
+          content="Un piano chiaro, prova gratuita di 30 giorni e una garanzia onesta: se non troviamo €500/mese di perdite recuperabili, non paghi."
         />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="Prezzi — SavoryMind per ristoranti" />
@@ -101,14 +102,18 @@ export default function PricingIT() {
             Un prezzo chiaro. Un risultato in euro.
           </h1>
           <p className="text-lg md:text-xl text-stone-600 leading-relaxed max-w-2xl mx-auto mt-5">
-            Ogni piano include la stima delle perdite in 15 minuti e i piani di coaching per il tuo
-            staff. Scegli in base alla dimensione della tua cucina — e cambia quando vuoi.
+            Un solo piano, con la stima delle perdite in 15 minuti e i piani di coaching per il tuo
+            staff. Nessun vincolo — e disdici quando vuoi.
           </p>
         </div>
       </section>
 
       <section className="max-w-6xl mx-auto px-5 sm:px-6 pb-16 md:pb-24 pt-6">
         <PricingTiers lang="it" />
+      </section>
+
+      <section className="max-w-3xl mx-auto px-5 sm:px-6 pb-16 md:pb-24">
+        <CommissionCalculator lang="it" />
       </section>
 
       {/* FAQ */}
