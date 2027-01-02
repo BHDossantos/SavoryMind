@@ -193,17 +193,17 @@ def mood_to_meal(
     db: Session = Depends(get_db),
     user: Optional[User] = Depends(_maybe_user),
 ):
-    """The Magic Moment endpoint. Always returns 200 with either a
-    recommendation or a stub when Claude isn't configured, so the UI can
-    render something sensible during local dev / outages."""
-    # If signed in, the user's stored profile wins over inline taste fields
-    # (richer data, allergies, dislikes the guest form doesn't capture).
+    """Return a recommendation, or a demo card only for unrestricted requests."""
+    # Stored dietary restrictions must not disappear when inline choices are present.
     if user:
         cuisines = body.cuisines or _pj(user.cuisine_preferences, [])
-        dietary  = body.dietary  or _pj(user.dietary_preferences, [])
+        stored_dietary = _pj(user.dietary_preferences, [])
+        dietary = stored_dietary + [option for option in body.dietary or [] if option not in stored_dietary]
         dislikes = _pj(user.cuisine_dislikes, [])
         language = body.language or user.language or "en"
-        non_alc  = bool(user.non_alcoholic_ok)
+        non_alc  = bool(user.non_alcoholic_ok) or any(
+            option in dietary for option in ("non_alcoholic", "alcohol_free")
+        )
     else:
         cuisines = body.cuisines or []
         dietary  = body.dietary  or []
@@ -226,6 +226,11 @@ def mood_to_meal(
     )
 
     if result is None:
+        if dietary or dislikes or non_alc:
+            raise HTTPException(
+                status_code=503,
+                detail="A meal matching your preferences is temporarily unavailable. Please try again later.",
+            )
         # Dev fallback when ANTHROPIC_API_KEY isn't set, so the UI is
         # still demoable. Honest about the source so we never claim AI
         # output when we don't have it.
