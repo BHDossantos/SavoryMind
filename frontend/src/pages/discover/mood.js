@@ -87,6 +87,13 @@ export default function MoodToMealPage() {
         cuisines,
         dietary,
       });
+      // The API can return an example card with 200 when live recommendations
+      // are unavailable. Don't present it as a personalized suggestion.
+      if (res.source === "stub") {
+        setError(t("moodPage.errGeneric"));
+        track("wedge_mood_failed", { mood, experience: exp, reason: "demo_fallback" });
+        return;
+      }
       setResult(res.recommendation);
       setRestaurants(Array.isArray(res.restaurants) ? res.restaurants : []);
       track("wedge_mood_completed", { source: res.source, mood, experience: exp, budget, at_home: atHome, language: i18n.language, restaurants_count: (res.restaurants || []).length });
@@ -269,7 +276,7 @@ export default function MoodToMealPage() {
                       className="w-full bg-consumer-600 text-white font-bold py-3 rounded-xl hover:bg-consumer-700 disabled:opacity-60 transition-colors text-sm">
                       {loading ? t("moodPage.thinking") : t("moodPage.tellMe")}
                     </button>
-                    {error && <p className="text-xs text-red-600 text-center">{error}</p>}
+                    {error && <p role="alert" className="text-xs text-red-600 text-center">{error}</p>}
                   </div>
                 )}
 
