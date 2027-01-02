@@ -16,8 +16,9 @@ Usage (run from repo root or backend/):
     python -m scripts.backfill_themes --limit 50   # cap rows for testing
     python -m scripts.backfill_themes --user-id 7  # scope to one restaurant
 
-Prereqs: ANTHROPIC_API_KEY set, DATABASE_URL pointing at the target DB.
-Without ANTHROPIC_API_KEY every call returns None and the script will
+Prereqs: an AI key set (ANTHROPIC_API_KEY, OPENAI_API_KEY or
+GEMINI_API_KEY — see app/services/ai_client.py), DATABASE_URL pointing at
+the target DB. Without one every call returns None and the script will
 report 0 enriched / N skipped — exactly the same as before, no harm done.
 """
 from __future__ import annotations

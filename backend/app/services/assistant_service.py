@@ -184,6 +184,11 @@ def answer(
             "history":    history or [],
         }
 
+    if (user_id is not None and db is not None) and not claude_client.tools_configured():
+        # The tool loop is Anthropic-only. On OpenAI / Gemini, Flavor still
+        # answers (with the user's remembered facts) but without tools.
+        return _answer_without_tools(question, language, history, db, user_id)
+
     if user_id is None or db is None:
         # Defensive fallback — without user_id we can't run per-user tools.
         # Fall back to the legacy no-tools call_json path so the chat
@@ -244,6 +249,55 @@ def answer(
         # which tools Claude called this turn so each chip lines up with
         # something the user can really do next.
         "suggested_actions": _suggested_actions_from_tools(result.get("tool_calls", [])),
+    }
+
+
+_NO_TOOLS_NOTE = """In this conversation your tools are not available. \
+Answer from general cooking knowledge and what you remember about the \
+user; don't claim to have looked anything up. Return JSON with a short \
+`title` and the `answer` body."""
+
+_TITLE_ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {"title": {"type": "string"}, "answer": {"type": "string"}},
+    "required": ["title", "answer"],
+    "additionalProperties": False,
+}
+
+
+def _answer_without_tools(question: str, language: str | None, history: list[dict] | None,
+                          db: Session, user_id: int) -> dict:
+    """Signed-in chat on a provider without the tool loop (OpenAI, Gemini).
+
+    Keeps multi-turn continuity: earlier plain-text turns go into the
+    payload, and this turn is appended to the returned history in the
+    same {role, content: str} shape the tool loop records."""
+    memories = load_user_memories(db, user_id)
+    prior = [
+        {"role": m.get("role"), "content": m.get("content")}
+        for m in (history or [])
+        if isinstance(m, dict) and isinstance(m.get("content"), str)
+    ][-10:]
+    payload = {"conversation_so_far": prior, "question": question} if prior else question
+    result = claude_client.call_json(
+        f"{_build_system_prompt(language, memories)}\n\n{_NO_TOOLS_NOTE}",
+        payload,
+        _TITLE_ANSWER_SCHEMA,
+    )
+    if not result or not result.get("answer"):
+        return _glitch(history)
+    title = str(result.get("title") or "Flavor")
+    answer_text = str(result["answer"])
+    new_history = list(history or []) + [
+        {"role": "user", "content": question},
+        {"role": "assistant", "content": f"TITLE: {title}\n\n{answer_text}"},
+    ]
+    return {
+        "title":             title,
+        "answer":            answer_text,
+        "tool_calls":        [],
+        "history":           new_history,
+        "suggested_actions": [],
     }
 
 

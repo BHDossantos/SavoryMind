@@ -2,7 +2,8 @@
 
 Same brain as mood_to_meal_service, different input modality: instead
 of a mood, the user snaps a photo of a menu. We send the image to
-Claude vision with the user's taste profile and a "pick one dish from
+the active AI provider's vision model (Claude, OpenAI or Gemini) with
+the user's taste profile and a "pick one dish from
 this menu" instruction. Out comes a confident recommendation.
 
 The wedge positioning: "Order like a local, anywhere." Works for
@@ -16,7 +17,7 @@ import logging
 import os
 from typing import Optional
 
-from . import claude_client
+from . import ai_client, claude_client
 
 logger = logging.getLogger(__name__)
 
@@ -102,6 +103,26 @@ def recommend_from_image(
         "non_alcoholic": non_alcoholic,
         "language": language,
     }
+    provider = claude_client.active_provider()
+    if provider not in (None, ai_client.ANTHROPIC):
+        # OpenAI / Gemini: same prompt and schema, image sent inline.
+        import json
+        parsed = ai_client.call_json(
+            _system_prompt(language),
+            "Taste profile:\n" + json.dumps(taste_blob, ensure_ascii=False),
+            _SCHEMA,
+            provider=provider,
+            max_tokens=600,
+            image={"media_type": media_type, "data": b64},
+        )
+        if not parsed:
+            return None
+        for key in ("dish", "why", "alternatives", "warnings", "share_title"):
+            if key not in parsed:
+                logger.warning("menu_snap: missing key %r in %s response", key, provider)
+                return None
+        return parsed
+
     try:
         import json
         client = claude_client._get_client()

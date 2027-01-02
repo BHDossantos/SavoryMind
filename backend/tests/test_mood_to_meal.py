@@ -98,3 +98,39 @@ def test_mood_to_meal_has_rate_limit_decorator():
 def test_validation_rejects_missing_fields(client, db_session):
     res = client.post("/api/discover/mood-to-meal", json={"mood": "cozy"})
     assert res.status_code == 422
+
+
+GOING_OUT_GUEST = {
+    "mood": "celebrating", "experience": "social", "budget": "special",
+    "location": "Rome", "at_home": False, "language": "en",
+    "cuisines": ["japanese"],
+}
+
+
+def test_going_out_stub_returns_200_with_restaurant_list(client, db_session):
+    """Guest picks "going out" with no AI configured: the stub answer is
+    still a 200 and carries a (possibly empty) restaurants list."""
+    with patch("app.services.mood_to_meal_service.claude_client.call_json", return_value=None):
+        res = client.post("/api/discover/mood-to-meal", json=GOING_OUT_GUEST)
+    assert res.status_code == 200
+    body = res.json()
+    assert body["source"] == "stub"
+    assert isinstance(body["restaurants"], list)
+
+
+def test_going_out_never_500s_when_restaurant_matching_fails(client, db_session):
+    """Restaurant matching is optional. If it raises (database down, schema
+    behind its migrations, ...) the guest still gets the recommendation
+    with an empty restaurants list instead of a 500."""
+    from sqlalchemy.exc import ProgrammingError
+
+    boom = ProgrammingError("SELECT ... FROM users", {}, Exception('relation "users" does not exist'))
+    with patch("app.services.mood_to_meal_service.claude_client.call_json", return_value=None), \
+         patch("app.services.restaurant_matcher.find_matches", side_effect=boom):
+        res = client.post("/api/discover/mood-to-meal", json=GOING_OUT_GUEST)
+    assert res.status_code == 200
+    body = res.json()
+    assert body["ok"] is True
+    assert body["source"] == "stub"
+    assert body["recommendation"]["dish"]
+    assert body["restaurants"] == []

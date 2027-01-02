@@ -6,7 +6,7 @@ Combines three signal sources ranked by recency weight:
   2. Behavior logs       (what the user actually does over time)
   3. History records     (WinePairing, MusicMood, DinerVisit)
 
-When ANTHROPIC_API_KEY is set, the public entrypoints
+When an AI key is set (Anthropic, OpenAI or Gemini — see ai_client), the public entrypoints
 (build_consumer_recommendations / build_diner_recommendations) ask
 Claude Opus 4.7 to produce contextual recommendations from the same
 inputs. If Claude is unavailable (no key, network failure, schema

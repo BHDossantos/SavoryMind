@@ -4,7 +4,8 @@
            always — the result feeds the existing sentiment_score /
            sentiment_label columns and the dashboard charts.
 
-  Stage 2: Claude theme extraction. When ANTHROPIC_API_KEY is set,
+  Stage 2: Claude theme extraction. When an AI key is set (any
+           provider, see ai_client),
            pulls structured signal from the comment text — themes the
            guest is talking about (service, wait time, value), specific
            complaints, specific praise, and an overall tone. Best-effort:

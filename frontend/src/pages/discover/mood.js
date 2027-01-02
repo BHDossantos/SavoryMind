@@ -72,6 +72,9 @@ export default function MoodToMealPage() {
   const [error, setError]             = useState(null);
   const [result, setResult]           = useState(null);
   const [restaurants, setRestaurants] = useState([]);
+  // "stub" means the API answered with its fixed sample (no AI configured),
+  // so the result must not be presented as a personalised pick.
+  const [source, setSource]           = useState(null);
 
   const toggleCuisine = (c) => setCuisines((cs) => cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]);
   const toggleDietary = (d) => setDietary((ds) => ds.includes(d) ? ds.filter((x) => x !== d) : [...ds, d]);
@@ -88,6 +91,7 @@ export default function MoodToMealPage() {
         dietary,
       });
       setResult(res.recommendation);
+      setSource(res.source || null);
       setRestaurants(Array.isArray(res.restaurants) ? res.restaurants : []);
       track("wedge_mood_completed", { source: res.source, mood, experience: exp, budget, at_home: atHome, language: i18n.language, restaurants_count: (res.restaurants || []).length });
     } catch (e) {
@@ -123,7 +127,7 @@ export default function MoodToMealPage() {
   const reset = () => {
     setStep(0); setMood(""); setExp(""); setBudget("");
     setLocation(""); setAtHome(false); setResult(null); setError(null);
-    setRestaurants([]);
+    setRestaurants([]); setSource(null);
   };
 
   // Steps: 0 mood → 1 experience → 2 budget → 3 cuisines/dietary → 4 location → submit → result
@@ -285,6 +289,12 @@ export default function MoodToMealPage() {
 
           {result && (
             <div>
+              {source === "stub" && (
+                <div role="status" data-testid="mood-sample-notice"
+                  className="mb-4 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-center text-sm text-amber-900">
+                  {t("moodPage.sampleNotice")}
+                </div>
+              )}
               <div className="text-center mb-6">
                 <p className="text-xs font-bold uppercase tracking-widest text-consumer-600 mb-2">SavoryMind</p>
                 <h1 className="font-serif text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">
